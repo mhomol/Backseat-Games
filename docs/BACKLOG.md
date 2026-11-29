@@ -41,6 +41,25 @@ Backlog items are grouped by theme. Priority is directional, not a promise of de
   - Alphabet categories
   - "Would you rather?" family prompts
 
+## On-Phone Games (ideas, planning)
+
+Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026: capture all of these as upcoming possibilities; the puzzle variations are up first. Principle: the looking-outside tracker stays the heart of the app; these are "in-between" games on the phone that still feel like a car game (Hangman is the model). Code work starts in plan mode.
+
+- Up first (idea) 1: **Daily road-trip puzzle**
+  - Short word or picture puzzle with car and travel themes
+  - Same puzzle for everyone each day; a reason to open the app between trips
+- Up first (idea) 2: **Games built from the tracker**
+  - A spotted license plate unlocks a trivia card or puzzle about that state
+  - A finished bingo row reveals a scratch-off or mini puzzle
+- Up first (idea) 3: **Map and state puzzles**
+  - Fit state shapes onto a map; guess a state from its outline; order landmarks along a route
+  - Work offline; themeable
+- Upcoming possibility: **Pass-the-phone party games**
+  - Heads-up guessing game, 20 Questions, Would You Rather (overlaps the existing "Would you rather?" idea under Game Improvements)
+  - Passengers only, with a "not for the driver" note
+- Upcoming possibility: **More classics like Hangman**
+  - Word search, a word ladder from a plate's 3 letters, tic-tac-toe, dots and boxes
+
 ## Accessibility
 
 - Done: Support Larger Accessibility Sizes on host setup

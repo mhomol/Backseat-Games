@@ -101,6 +101,20 @@ Shipped through App Store **1.3.0** (approved). Hangman + Color Catch shipped in
 - StoreKit review prompt after a finished session (14-day cooldown)
 - Fake-SignalR reconnect tests; host-gone banner when the host phone leaves (no host handoff)
 
+## Ideas: On-phone games (planning)
+
+**Planning only. Ideas, not commitments; no dates set.** Decided by Mike, Nov 29, 2026: capture these as upcoming possibilities, with the puzzle variations up first.
+
+- **Principle:** the looking-outside tracker stays the heart of the app. These are "in-between" games played on the phone that still feel like a car game: something you pass around, play together, or come back to on every trip. Hangman is the model.
+- **Up first (puzzle variations), in priority order:**
+  1. **Daily road-trip puzzle** - a short word or picture puzzle with car and travel themes, the same one for everyone each day, to bring people back even between trips.
+  2. **Games built from the tracker** - a spotted license plate unlocks a trivia card or puzzle about that state; a finished bingo row reveals a scratch-off or mini puzzle. Looking outside keeps paying off on the phone.
+  3. **Map and state puzzles** - fit state shapes onto a map, guess a state from its outline, order landmarks along a route. Work offline and are themeable.
+- **Upcoming possibilities (later):**
+  - Pass-the-phone party games (a heads-up guessing game, 20 Questions, Would You Rather) - passengers only, with a "not for the driver" note
+  - More classics like Hangman: word search, a word ladder from a plate's 3 letters, tic-tac-toe, dots and boxes
+- Code work starts in plan mode. Details in [BACKLOG.md](./BACKLOG.md) (On-Phone Games).
+
 ## Later: Retention And Family Utility
 
 Goal: make the app more useful across repeat road trips.
