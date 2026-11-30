@@ -54,7 +54,7 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
 - Up first (idea) 3: **Map and state puzzles**
   - Fit state shapes onto a map; guess a state from its outline; order landmarks along a route
   - Work offline; themeable
-- **Pre-freeze pick (decided Nov 30, 2026): Guess the State** - from idea 3 (Map and state puzzles). Ships in iOS 1.7 with the Barry theme; submit around Dec 18, 2026. Picked because it's offline, the smallest puzzle to build before the freeze, fits the license-plate theme, and can be themed. Open question: Mike's Nov 29 order lists the daily road-trip puzzle first; swap if he prefers.
+- **Pre-freeze pick (decided Nov 30, 2026): Guess the State** - from idea 3 (Map and state puzzles). Ships in iOS 1.7 with the Barry theme; submit around Dec 18, 2026. Picked because it's offline, the smallest puzzle to build before the freeze, fits the license-plate theme, and can be themed. Locked by Mike, Nov 30, 2026: Guess the State first; more puzzle options may be added in later iterations.
   — Acceptance criteria:
     — [ ] Show a state outline; pick the right state from a few choices
     — [ ] Short rounds with a score; works solo and when the phone is passed around
@@ -118,8 +118,10 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
     — [x] Hangman: hitchhiker / skeleton / pilgrim / snowman; Wrong Way on loss unchanged
     — [x] Home Store entry is a corner control, not a fourth post sign
 - **Next, pre-freeze target (decided by Mike, Nov 30, 2026): Barry theme for Backseat.** A purchasable theme (IAP) that is a crossover with Mike's Barry picture book. Ships in iOS 1.7 together with Guess the State (On-Phone Games); submit to review around Dec 18, 2026, before the Dec 20-Jan 3 freeze. Code starts in plan mode. Never mention prices in marketing notes.
-  — Open question: which games does it theme? Proposed default: all five, as with the holiday themes; skip plate regenerations
-  — Open question: SKU / product ID not decided
+  — Scope (locked by Mike, Nov 30, 2026): same surfaces as the other themes (all five games); no redo of the 63 plate scenes; no special in-game extras for now except a Barry Hangman character
+  — Open (Mike): create the IAP in App Store Connect; SKU / product ID not decided
+  — Open: which Barry art from book 1 is reused vs new pieces
+  — Open (Mike): which item ships first if the 1.7 cut line is hit (~Dec 14)
   — Reuses the holiday-theme Store / Settings apply / host theme sync / Restore Purchases flow
   — Art from the Barry workspace (read-only source), following the Barry art rules
   — Acceptance criteria:
@@ -128,7 +130,7 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
     — [ ] Barry Hangman character
     — [ ] Purchasable via IAP (sandbox / TestFlight verify); Restore Purchases restores it
     — [ ] Preview in Store before buying; apply in Settings; host theme syncs to joiners without them buying
-    — [ ] Applies across the games in scope
+    — [ ] Applies across all five games (no plate-scene redo)
 - P3: Promo-code friendly UI
 
 ## Technical Debt
