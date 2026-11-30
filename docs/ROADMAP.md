@@ -83,12 +83,11 @@ Shipped through App Store **1.3.0** (approved). Hangman + Color Catch shipped in
 A new purchasable theme (IAP) that is a crossover with Mike's Barry picture book, so Backseat gets a Barry look and feel.
 
 - Reuse the holiday-theme plumbing (Store, Settings apply, host theme sync, Restore Purchases) rather than new infrastructure, unless planning finds a reason not to.
-- Art: home / host / waiting heroes, scenery, and a Hangman character. Follow the Barry art rules; the Barry workspace stays the read-only art source.
+- Art: home / host / waiting heroes, scenery, and a Hangman character. **All new art in the book 2 style; no reuse of book 1 art** (Mike, Nov 30, 2026). Follow the Barry art rules; the Barry workspace stays the read-only art source.
 - IAP: a new non-consumable theme product in App Store Connect, submitted together with the 1.7 build.
 - **Scope (locked by Mike, Nov 30, 2026):** the Barry theme covers the same surfaces as the other themes (all five games), with no redo of the 63 plate scenes. No special in-game extras for now except a Barry Hangman character.
-- Open (Mike): does Barry also get the in-game touches the holiday themes have (themed bingo items, falling snow or leaves, extra theme sounds), or are those the extras that are left out?
-- Open (Mike): create the IAP in App Store Connect; SKU and product ID are not decided yet. Marketing notes must never mention prices.
-- Open: which Barry art from book 1 can be reused, and which new pieces are needed.
+- **In-game extras (Mike, Nov 30, 2026):** the Barry Hangman character is the only one for now. No themed bingo items, falling snow or leaves, or extra theme sounds for Barry.
+- To do (Mike, this week): create the Barry IAP in App Store Connect; Mike sets the SKU and product ID. Marketing notes must never mention prices.
 
 ### One on-phone puzzle: Guess the State (from the map and state puzzles idea)
 
@@ -106,7 +105,7 @@ A new purchasable theme (IAP) that is a crossover with Mike's Barry picture book
 5. **Dec 14–17:** TestFlight, device smoke test, sandbox purchase + Restore.
 6. **~Dec 18:** submit 1.7 with the IAP attached. Dec 19 is buffer for a review fix.
 
-- Cut line: if one item is behind by about Dec 14, ship the other alone and move the late one after the freeze. Open (Mike): which item ships first if it comes to that.
+- Cut line: if one item is behind by about Dec 14, ship the other alone and move the late one after the freeze. **Decided (Mike, Nov 30, 2026):** if time is short around Dec 14, ship the Barry theme first; Guess the State and the Play Game category screen move after the freeze.
 - Details in [BACKLOG.md](./BACKLOG.md) (Monetization, On-Phone Games).
 
 ## Marketing — holiday themes (ongoing)
