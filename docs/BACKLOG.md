@@ -60,7 +60,13 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
     — [ ] Short rounds with a score; works solo and when the phone is passed around
     — [ ] Fully offline; outline art bundled for all 50 states
     — [ ] Uses the selected theme's look (Classic, holiday and Barry)
-    — [ ] Reachable from the host / game picker like the other games
+    — [ ] Opened from the new Puzzles selection screen (below)
+- **Puzzles sign + mini-game selection screen (Mike, Nov 30, 2026)** - part of the 1.7 puzzle work. The main screen gets a single Puzzles sign that opens a new selection screen of mini-games; Guess the State is the first entry, and future puzzles slot in there.
+  — Acceptance criteria:
+    — [ ] One Puzzles sign on the main screen opens the mini-game selection screen
+    — [ ] The Puzzles sign follows the active theme (Classic, Halloween, Thanksgiving, Christmas and Barry)
+    — [ ] Guess the State is the first entry on the selection screen
+    — [ ] The selection screen scales to more games (adding a puzzle is a new entry, not a new layout or another main-screen sign)
 - Upcoming possibility: **Pass-the-phone party games**
   - Heads-up guessing game, 20 Questions, Would You Rather (overlaps the existing "Would you rather?" idea under Game Improvements)
   - Passengers only, with a "not for the driver" note
@@ -119,6 +125,7 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
     — [x] Home Store entry is a corner control, not a fourth post sign
 - **Next, pre-freeze target (decided by Mike, Nov 30, 2026): Barry theme for Backseat.** A purchasable theme (IAP) that is a crossover with Mike's Barry picture book. Ships in iOS 1.7 together with Guess the State (On-Phone Games); submit to review around Dec 18, 2026, before the Dec 20-Jan 3 freeze. Code starts in plan mode. Never mention prices in marketing notes.
   — Scope (locked by Mike, Nov 30, 2026): same surfaces as the other themes (all five games); no redo of the 63 plate scenes; no special in-game extras for now except a Barry Hangman character
+  — Open (Mike): does Barry also get themed bingo items, falling snow / leaves, or extra theme sounds like the holiday themes?
   — Open (Mike): create the IAP in App Store Connect; SKU / product ID not decided
   — Open: which Barry art from book 1 is reused vs new pieces
   — Open (Mike): which item ships first if the 1.7 cut line is hit (~Dec 14)

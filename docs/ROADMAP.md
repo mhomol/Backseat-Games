@@ -86,12 +86,14 @@ A new purchasable theme (IAP) that is a crossover with Mike's Barry picture book
 - Art: home / host / waiting heroes, scenery, and a Hangman character. Follow the Barry art rules; the Barry workspace stays the read-only art source.
 - IAP: a new non-consumable theme product in App Store Connect, submitted together with the 1.7 build.
 - **Scope (locked by Mike, Nov 30, 2026):** the Barry theme covers the same surfaces as the other themes (all five games), with no redo of the 63 plate scenes. No special in-game extras for now except a Barry Hangman character.
+- Open (Mike): does Barry also get the in-game touches the holiday themes have (themed bingo items, falling snow or leaves, extra theme sounds), or are those the extras that are left out?
 - Open (Mike): create the IAP in App Store Connect; SKU and product ID are not decided yet. Marketing notes must never mention prices.
 - Open: which Barry art from book 1 can be reused, and which new pieces are needed.
 
 ### One on-phone puzzle: Guess the State (from the map and state puzzles idea)
 
 - Show a state's outline and pick the right state from a few choices. Rounds are short and work solo or passed around the car.
+- **Puzzles sign (Mike, Nov 30, 2026):** the main screen gets a single **Puzzles** sign that opens a new mini-game selection screen. Guess the State is its first entry, and future puzzles slot in there instead of adding more signs. The sign follows the active theme (Classic, holiday and Barry).
 - Why this one: it works fully offline, it's the smallest of the puzzle ideas to build in about three weeks, it fits the license-plate theme, and it can pick up the selected theme (including Barry).
 - **Locked by Mike, Nov 30, 2026:** start with Guess the State. More puzzle options may be added in later iterations (for example fitting state shapes onto a map, or ordering landmarks along a route; see **Ideas: On-phone games** below).
 
