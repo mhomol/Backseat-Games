@@ -74,16 +74,38 @@ Shipped through App Store **1.3.0** (approved). Hangman + Color Catch shipped in
 - Settings **Sound check** row (media volume hint, no pricing).
 - Housekeeping: version 1.6.0 in app.config / package.json / package-lock; gitignore `build/`, `*.ipa`, `*.apk`.
 
-## Next: Barry theme for Backseat (planning)
+## Next: iOS 1.7 — Barry theme + one on-phone puzzle (pre-freeze target)
 
-**In planning. No code yet** (code work starts in plan mode). A new purchasable theme (IAP) that is a crossover with Mike's Barry picture book, so Backseat gets a Barry look and feel. This is the plan placeholder; scope, SKU and timing are not decided.
+**Decided by Mike, Nov 30, 2026:** build time before the **Dec 20–Jan 3** freeze goes to the Barry theme for Backseat plus one interactive puzzle. **Target: submit to App Store review around Fri Dec 18, 2026** (likely version 1.7.0). Memento Mori 1.2.1 moves after the freeze. Code work starts in plan mode. If the release isn't ready by Dec 18, it waits until the freeze ends (Jan 4).
 
-- Open question: which games does it theme (License Plates, Travel Bingo, Sign Game, Hangman, Color Catch), or all five like the holiday themes?
-- Open question: which Barry art from book 1 can be reused, and what new art is needed (home/host/waiting heroes, scenery, Hangman character)? Follow the Barry art rules; the Barry workspace stays the read-only art source.
-- Open question: target timing. Builds are frozen **Nov 16–25** and **Dec 20–Jan 3** except hotfixes, so aim after the Dec 20–Jan 3 freeze; no date is set.
+### Barry theme for Backseat
+
+A new purchasable theme (IAP) that is a crossover with Mike's Barry picture book, so Backseat gets a Barry look and feel.
+
 - Reuse the holiday-theme plumbing (Store, Settings apply, host theme sync, Restore Purchases) rather than new infrastructure, unless planning finds a reason not to.
-- Marketing notes must never mention prices.
-- Details in [BACKLOG.md](./BACKLOG.md) (Monetization).
+- Art: home / host / waiting heroes, scenery, and a Hangman character. Follow the Barry art rules; the Barry workspace stays the read-only art source.
+- IAP: a new non-consumable theme product in App Store Connect, submitted together with the 1.7 build.
+- Open question: which games does it theme? Proposed default: all five, like the holiday themes, skipping the 63 plate regenerations (as 1.5 did).
+- Open question: SKU and product ID are not decided yet. Marketing notes must never mention prices.
+
+### One on-phone puzzle: Guess the State (from the map and state puzzles idea)
+
+- Show a state's outline and pick the right state from a few choices. Rounds are short and work solo or passed around the car.
+- Why this one: it works fully offline, it's the smallest of the puzzle ideas to build in about three weeks, it fits the license-plate theme, and it can pick up the selected theme (including Barry).
+- Later: fit state shapes onto a map, and order landmarks along a route (see **Ideas: On-phone games** below).
+- Open question: Mike's Nov 29 order puts the daily road-trip puzzle first. Guess the State is slotted because it's the quickest to ship before the freeze; swap it if he prefers.
+
+### Rough pre-freeze sequence
+
+1. **Nov 30–Dec 2:** plan mode for both items; Mike decides theme scope and confirms the puzzle.
+2. **Dec 1–8:** Barry theme art (heroes, scenery, Hangman character); create the IAP in App Store Connect.
+3. **Dec 3–11:** build Guess the State (outline art, rounds, scoring, theme-aware look).
+4. **Dec 7–12:** wire the Barry theme into Store / Settings / host sync.
+5. **Dec 14–17:** TestFlight, device smoke test, sandbox purchase + Restore.
+6. **~Dec 18:** submit 1.7 with the IAP attached. Dec 19 is buffer for a review fix.
+
+- Cut line: if one item is behind by about Dec 14, ship the other alone and move the late one after the freeze.
+- Details in [BACKLOG.md](./BACKLOG.md) (Monetization, On-Phone Games).
 
 ## Marketing — holiday themes (ongoing)
 
@@ -113,6 +135,7 @@ Shipped through App Store **1.3.0** (approved). Hangman + Color Catch shipped in
 - **Upcoming possibilities (later):**
   - Pass-the-phone party games (a heads-up guessing game, 20 Questions, Would You Rather) - passengers only, with a "not for the driver" note
   - More classics like Hangman: word search, a word ladder from a plate's 3 letters, tic-tac-toe, dots and boxes
+- **Slotted pre-freeze (Nov 30, 2026):** Guess the State from the map and state puzzles idea, in iOS 1.7 (see above). The rest stay ideas.
 - Code work starts in plan mode. Details in [BACKLOG.md](./BACKLOG.md) (On-Phone Games).
 
 ## Later: Retention And Family Utility
