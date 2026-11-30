@@ -54,13 +54,21 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
 - Up first (idea) 3: **Map and state puzzles**
   - Fit state shapes onto a map; guess a state from its outline; order landmarks along a route
   - Work offline; themeable
-- **Pre-freeze pick (decided Nov 30, 2026): Guess the State** - from idea 3 (Map and state puzzles). Ships in iOS 1.7 with the Barry theme; submit around Dec 18, 2026. Picked because it's offline, the smallest puzzle to build before the freeze, fits the license-plate theme, and can be themed. Open question: Mike's Nov 29 order lists the daily road-trip puzzle first; swap if he prefers.
+- **Pre-freeze pick (decided Nov 30, 2026): Guess the State** - from idea 3 (Map and state puzzles). Ships in iOS 1.7 with the Barry theme; submit around Dec 18, 2026. Picked because it's offline, the smallest puzzle to build before the freeze, fits the license-plate theme, and can be themed. Locked by Mike, Nov 30, 2026: Guess the State first; more puzzle options may be added in later iterations.
   — Acceptance criteria:
     — [ ] Show a state outline; pick the right state from a few choices
     — [ ] Short rounds with a score; works solo and when the phone is passed around
     — [ ] Fully offline; outline art bundled for all 50 states
     — [ ] Uses the selected theme's look (Classic, holiday and Barry)
-    — [ ] Reachable from the host / game picker like the other games
+    — [ ] Opened from the Puzzles picker (Play Game > Puzzles, below)
+- **Play Game category screen + Puzzles picker (Mike, Nov 30, 2026)** - part of the 1.7 puzzle work. Home > Play Game opens a new in-between category screen with two options for now: Road Trip games (the existing host flow with the five game signs) and Puzzles. Arcade is a future category. Puzzles opens the puzzle picker, with Guess the State first. Join Game is unchanged and goes straight to Road Trip games.
+  — Acceptance criteria:
+    — [ ] Home > Play Game opens the category screen with Road Trip games and Puzzles
+    — [ ] Road Trip games opens the existing host flow (five game signs), unchanged
+    — [ ] Puzzles opens the puzzle picker; Guess the State is the first entry
+    — [ ] Join Game is unchanged and goes straight to Road Trip games (no category screen)
+    — [ ] The category screen and puzzle picker follow the active theme (Classic, Halloween, Thanksgiving, Christmas and Barry)
+    — [ ] Adding a category (e.g. Arcade later) or a puzzle is a new entry, not a new layout
 - Upcoming possibility: **Pass-the-phone party games**
   - Heads-up guessing game, 20 Questions, Would You Rather (overlaps the existing "Would you rather?" idea under Game Improvements)
   - Passengers only, with a "not for the driver" note
@@ -118,17 +126,19 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
     — [x] Hangman: hitchhiker / skeleton / pilgrim / snowman; Wrong Way on loss unchanged
     — [x] Home Store entry is a corner control, not a fourth post sign
 - **Next, pre-freeze target (decided by Mike, Nov 30, 2026): Barry theme for Backseat.** A purchasable theme (IAP) that is a crossover with Mike's Barry picture book. Ships in iOS 1.7 together with Guess the State (On-Phone Games); submit to review around Dec 18, 2026, before the Dec 20-Jan 3 freeze. Code starts in plan mode. Never mention prices in marketing notes.
-  — Open question: which games does it theme? Proposed default: all five, as with the holiday themes; skip plate regenerations
-  — Open question: SKU / product ID not decided
+  — Scope (locked by Mike, Nov 30, 2026): same surfaces as the other themes (all five games); no redo of the 63 plate scenes; no special in-game extras for now except a Barry Hangman character
+  — In-game extras (Mike, Nov 30, 2026): Barry Hangman character only; no themed bingo items, falling snow / leaves, or extra theme sounds
+  — To do (Mike, this week): create the Barry IAP in App Store Connect; SKU / product ID set by Mike
+  — Cut line (Mike, Nov 30, 2026): if time is short around Dec 14, ship the Barry theme first; Guess the State and the Play Game category screen move after the freeze
   — Reuses the holiday-theme Store / Settings apply / host theme sync / Restore Purchases flow
-  — Art from the Barry workspace (read-only source), following the Barry art rules
+  — Art (Mike, Nov 30, 2026): all new, in the book 2 style; no reuse of book 1 art. Barry workspace is the read-only source; follow the Barry art rules
   — Acceptance criteria:
     — [ ] Barry theme IAP product created in App Store Connect and attached to the 1.7 submission
     — [ ] Barry home / host / waiting heroes and scenery packed
     — [ ] Barry Hangman character
     — [ ] Purchasable via IAP (sandbox / TestFlight verify); Restore Purchases restores it
     — [ ] Preview in Store before buying; apply in Settings; host theme syncs to joiners without them buying
-    — [ ] Applies across the games in scope
+    — [ ] Applies across all five games (no plate-scene redo)
 - P3: Promo-code friendly UI
 
 ## Technical Debt
