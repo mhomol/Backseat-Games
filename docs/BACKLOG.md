@@ -60,13 +60,15 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
     — [ ] Short rounds with a score; works solo and when the phone is passed around
     — [ ] Fully offline; outline art bundled for all 50 states
     — [ ] Uses the selected theme's look (Classic, holiday and Barry)
-    — [ ] Opened from the new Puzzles selection screen (below)
-- **Puzzles sign + mini-game selection screen (Mike, Nov 30, 2026)** - part of the 1.7 puzzle work. The main screen gets a single Puzzles sign that opens a new selection screen of mini-games; Guess the State is the first entry, and future puzzles slot in there.
+    — [ ] Opened from the Puzzles picker (Play Game > Puzzles, below)
+- **Play Game category screen + Puzzles picker (Mike, Nov 30, 2026)** - part of the 1.7 puzzle work. Home > Play Game opens a new in-between category screen with two options for now: Road Trip games (the existing host flow with the five game signs) and Puzzles. Arcade is a future category. Puzzles opens the puzzle picker, with Guess the State first. Join Game is unchanged and goes straight to Road Trip games.
   — Acceptance criteria:
-    — [ ] One Puzzles sign on the main screen opens the mini-game selection screen
-    — [ ] The Puzzles sign follows the active theme (Classic, Halloween, Thanksgiving, Christmas and Barry)
-    — [ ] Guess the State is the first entry on the selection screen
-    — [ ] The selection screen scales to more games (adding a puzzle is a new entry, not a new layout or another main-screen sign)
+    — [ ] Home > Play Game opens the category screen with Road Trip games and Puzzles
+    — [ ] Road Trip games opens the existing host flow (five game signs), unchanged
+    — [ ] Puzzles opens the puzzle picker; Guess the State is the first entry
+    — [ ] Join Game is unchanged and goes straight to Road Trip games (no category screen)
+    — [ ] The category screen and puzzle picker follow the active theme (Classic, Halloween, Thanksgiving, Christmas and Barry)
+    — [ ] Adding a category (e.g. Arcade later) or a puzzle is a new entry, not a new layout
 - Upcoming possibility: **Pass-the-phone party games**
   - Heads-up guessing game, 20 Questions, Would You Rather (overlaps the existing "Would you rather?" idea under Game Improvements)
   - Passengers only, with a "not for the driver" note

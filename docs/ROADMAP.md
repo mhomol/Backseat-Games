@@ -93,7 +93,7 @@ A new purchasable theme (IAP) that is a crossover with Mike's Barry picture book
 ### One on-phone puzzle: Guess the State (from the map and state puzzles idea)
 
 - Show a state's outline and pick the right state from a few choices. Rounds are short and work solo or passed around the car.
-- **Puzzles sign (Mike, Nov 30, 2026):** the main screen gets a single **Puzzles** sign that opens a new mini-game selection screen. Guess the State is its first entry, and future puzzles slot in there instead of adding more signs. The sign follows the active theme (Classic, holiday and Barry).
+- **Where puzzles live (Mike, Nov 30, 2026):** Home > **Play Game** opens a new in-between category screen with two options for now: **Road Trip games** (the existing host flow with the five game signs) and **Puzzles**. **Arcade** is a future category. Puzzles opens the puzzle picker, with Guess the State first; future puzzles slot in there. **Join Game** is unchanged and goes straight to Road Trip games (no category screen). The category screen and puzzle picker follow the active theme (Classic, holiday and Barry).
 - Why this one: it works fully offline, it's the smallest of the puzzle ideas to build in about three weeks, it fits the license-plate theme, and it can pick up the selected theme (including Barry).
 - **Locked by Mike, Nov 30, 2026:** start with Guess the State. More puzzle options may be added in later iterations (for example fitting state shapes onto a map, or ordering landmarks along a route; see **Ideas: On-phone games** below).
 
