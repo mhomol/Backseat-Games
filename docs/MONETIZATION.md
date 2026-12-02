@@ -125,8 +125,11 @@ Purchasable **look-and-feel** packs. Classic remains free. Assets ship in the ap
 | Thanksgiving theme | `com.homolworks.backseatgames.theme_thanksgiving` | **$0.99** (Tier 1) | Non-consumable |
 | Christmas theme | `com.homolworks.backseatgames.theme_christmas` | **$0.99** (Tier 1) | Non-consumable |
 | Halloween theme | `com.homolworks.backseatgames.theme_halloween` | **$0.99** (Tier 1) | Non-consumable |
+| Barry theme (iOS 1.7) | `com.homolworks.backseatgames.theme_barry` | — | Non-consumable |
 
 No bundle SKU in 1.5. Family Sharing: same as host unlock if already enabled.
+
+Barry theme IAP created in App Store Connect by Mike, Dec 2, 2026 (`com.homolworks.backseatgames.theme_barry`). Not yet attached to a version; attach it when 1.7 is submitted (target around Fri Dec 18, 2026).
 
 ### Create the Halloween IAP (browser)
 
