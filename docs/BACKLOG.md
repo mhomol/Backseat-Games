@@ -128,12 +128,13 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
 - **Next, pre-freeze target (decided by Mike, Nov 30, 2026): Barry theme for Backseat.** A purchasable theme (IAP) that is a crossover with Mike's Barry picture book. Ships in iOS 1.7 together with Guess the State (On-Phone Games); submit to review around Dec 18, 2026, before the Dec 20-Jan 3 freeze. Code starts in plan mode. Never mention prices in marketing notes.
   — Scope (locked by Mike, Nov 30, 2026): same surfaces as the other themes (all five games); no redo of the 63 plate scenes; no special in-game extras for now except a Barry Hangman character
   — In-game extras (Mike, Nov 30, 2026): Barry Hangman character only; no themed bingo items, falling snow / leaves, or extra theme sounds
-  — To do (Mike, this week): create the Barry IAP in App Store Connect; SKU / product ID set by Mike
+  — Done (Mike, Dec 2, 2026): Barry IAP created in App Store Connect; product ID `com.homolworks.backseatgames.theme_barry`. Not yet attached to a version; attach when 1.7 is submitted (target around Fri Dec 18, 2026)
   — Cut line (Mike, Nov 30, 2026): if time is short around Dec 14, ship the Barry theme first; Guess the State and the Play Game category screen move after the freeze
   — Reuses the holiday-theme Store / Settings apply / host theme sync / Restore Purchases flow
   — Art (Mike, Nov 30, 2026): all new, in the book 2 style; no reuse of book 1 art. Barry workspace is the read-only source; follow the Barry art rules
   — Acceptance criteria:
-    — [ ] Barry theme IAP product created in App Store Connect and attached to the 1.7 submission
+    — [x] Barry theme IAP product created in App Store Connect (Mike, Dec 2, 2026; product ID `com.homolworks.backseatgames.theme_barry`)
+    — [ ] Barry theme IAP attached to the 1.7 submission (attach when 1.7 is submitted, target around Fri Dec 18, 2026)
     — [ ] Barry home / host / waiting heroes and scenery packed
     — [ ] Barry Hangman character
     — [ ] Purchasable via IAP (sandbox / TestFlight verify); Restore Purchases restores it
