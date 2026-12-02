@@ -8,7 +8,7 @@ How to play Backseat Games — written for family testers, not engineers.
 
 Typically the front-seat parent on their phone. The host picks the game. For alone time, leave **Play online** off on the game selection screen and jump straight into a free local game. For a car full of players, turn **Play online** on, wait for everyone to join, and tap **Start Game**.
 
-**Pricing:** Solo Mode is **free**. Joining is **free** for everyone. Hosting online (join codes / waiting room) requires a **one-time $0.99 in-app purchase** on iPhone — see [MONETIZATION.md](./MONETIZATION.md). Passengers never pay. Optional **holiday themes** (Halloween, Thanksgiving, Christmas) are separate one-time $0.99 purchases. Apply a theme you own in **Settings**. Buy from the **Store** button on Home. If the host applies a theme, everyone in that trip sees it.
+**Pricing:** Solo Mode is **free**. Joining is **free** for everyone. Hosting online (join codes / waiting room) requires a **one-time $0.99 in-app purchase** on iPhone — see [MONETIZATION.md](./MONETIZATION.md). Passengers never pay. Optional **themes** (Halloween, Thanksgiving, Christmas, and Barry) are separate one-time purchases; the Store shows the App Store price. Apply a theme you own in **Settings**. Buy from the **Store** button on Home. If the host applies a theme, everyone in that trip sees it.
 
 ### How to join
 

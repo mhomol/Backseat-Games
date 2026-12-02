@@ -1,6 +1,6 @@
 # Theming
 
-Paid looks (currently $0.99 each) plus free **Classic**. A theme is one `ThemePack` plus the art, Hangman doodle, sounds, critters, and IAP wiring that pack points at.
+Paid looks plus free **Classic**. A theme is one `ThemePack` plus the art, Hangman doodle, sounds, critters, and IAP wiring that pack points at.
 
 Hero / scenery stills: sample **that file’s** top sky (`node scripts/sample-hero-sky.mjs …`) and store it on the same registry row. Never reuse one pack-wide `sky` for every screen. Art-generation notes live in [HOLIDAY_THEMES.md](./HOLIDAY_THEMES.md).
 
@@ -137,6 +137,28 @@ Themed (session theme in a trip, otherwise Settings): `claim`, `win`, `horn-car`
 | Hangman | Snowman doodle (locked; legs = bottom-ball halves) |
 | Sounds | twinkle chime / ho-ho-ho / sleigh bells / Jingle Bells hook (synth) |
 | Bingo extras | 20 holiday roadside items |
+
+### Barry — `theme_barry`
+
+Paid crossover with Mike's Barry picture book. IAP product ID `com.homolworks.backseatgames.theme_barry` (created in App Store Connect Dec 2, 2026). Store / Settings display name is **Barry**.
+
+Until book-2 art is packed, the pack uses Classic heroes (same `classicHeroes` sources and sky samples) and empty `scenery` so gameplay falls back to Classic's seven-still rotation. No weather, extra critters, themed sounds, bingo extras, or logo overlay.
+
+Hangman uses the Classic hitchhiker for now. **A Barry Hangman character comes later** when that art exists; do not invent a character type until the doodle is ready.
+
+| Piece | What it is |
+|-------|------------|
+| IAP | `com.homolworks.backseatgames.theme_barry` |
+| Free square | Road Trip! (Classic) |
+| Ambient | none |
+| Critters | plane, bird, gopher (Classic) |
+| Heroes | Classic stand-in until Barry stills are packed |
+| Scenery | empty → Classic rotation |
+| Hangman | Hitchhiker stand-in (**Barry Hangman character later**) |
+| Sounds | Classic |
+| Bingo extras | none |
+| Tile garnish | none |
+| Logo overlay | none |
 
 ---
 

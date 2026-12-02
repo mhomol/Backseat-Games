@@ -137,6 +137,7 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
     — [ ] Barry theme IAP attached to the 1.7 submission (attach when 1.7 is submitted, target around Fri Dec 18, 2026)
     — [ ] Barry home / host / waiting heroes and scenery packed
     — [ ] Barry Hangman character
+    — [x] Theme id / SKU wired in code (Store, Settings, Restore, host sync); Classic art stand-in until Barry stills exist
     — [ ] Purchasable via IAP (sandbox / TestFlight verify); Restore Purchases restores it
     — [ ] Preview in Store before buying; apply in Settings; host theme syncs to joiners without them buying
     — [ ] Applies across all five games (no plate-scene redo)

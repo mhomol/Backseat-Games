@@ -22,7 +22,7 @@ export function ThemePickerSection({
   return (
     <SettingsSection title="Theme">
       <Text style={styles.hint}>
-        Classic is free. Holiday looks you own apply on this phone and on trips you host.
+        Classic is free. Looks you own apply on this phone and on trips you host.
       </Text>
       {THEME_IDS.map((themeId) => {
         const pack = themePacks[themeId];
@@ -67,7 +67,7 @@ export function ThemePickerSection({
       })}
       <SettingsLinkRow
         label="Store"
-        description="Preview, buy, and restore holiday themes"
+        description="Preview, buy, and restore themes"
         onPress={() => router.push('/store')}
       />
     </SettingsSection>

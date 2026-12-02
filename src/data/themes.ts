@@ -4,6 +4,7 @@ import { gameSceneryRotation, type GameSceneryEntry } from './gameSceneryRotatio
 import type { HangmanCharacter, ThemeAmbient, ThemeId } from '../types/theme';
 import type { PaidThemeId } from '../types/theme';
 import {
+  BARRY_THEME_PRODUCT_ID,
   CHRISTMAS_THEME_PRODUCT_ID,
   HALLOWEEN_THEME_PRODUCT_ID,
   THANKSGIVING_THEME_PRODUCT_ID,
@@ -229,12 +230,27 @@ export const themePacks: Record<ThemeId, ThemePack> = {
     ],
     heroes: christmasHeroes,
   },
+  // Stand-in: Classic heroes/scenery/sounds/critters until book-2 Barry art is packed.
+  // Hangman stays hitchhiker until a Barry Hangman character exists.
+  barry: {
+    id: 'barry',
+    name: 'Barry',
+    productId: BARRY_THEME_PRODUCT_ID,
+    sky: '#59B9E1',
+    ambient: 'classic',
+    hangmanCharacter: 'hitchhiker',
+    freeCenterLabel: 'Road Trip!',
+    extraBingoItems: [],
+    scenery: [],
+    heroes: classicHeroes,
+  },
 };
 
 export const PAID_THEME_PACKS: ThemePack[] = [
   themePacks.halloween,
   themePacks.thanksgiving,
   themePacks.christmas,
+  themePacks.barry,
 ];
 
 export function getThemePack(themeId: ThemeId): ThemePack {

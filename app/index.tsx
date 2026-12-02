@@ -21,6 +21,7 @@ import {
   MULTIPLAYER_COMING_SOON_MESSAGE,
 } from '@/utils/platformFeatures';
 import { useThemePack } from '@/hooks/useResolvedTheme';
+import { PAID_THEME_IDS } from '@/types/theme';
 import { spacing } from '@/theme';
 import { statusBarStyleForSky } from '@/theme/navigation';
 
@@ -28,8 +29,7 @@ export default function HomeScreen() {
   const [teachingOpen, setTeachingOpen] = useState(false);
   const preferencesLoaded = usePreferencesStore((state) => state.loaded);
   const ownsTheme = usePurchaseStore((state) => state.ownsTheme);
-  const showStoreBadge =
-    !ownsTheme('halloween') || !ownsTheme('thanksgiving') || !ownsTheme('christmas');
+  const showStoreBadge = PAID_THEME_IDS.some((themeId) => !ownsTheme(themeId));
   const themePack = useThemePack();
 
   useEffect(() => {

@@ -1,6 +1,10 @@
 import { PAID_THEME_PRODUCT_IDS } from '../types/purchases';
 import type { PaidThemeId, ThemeId } from '../types/theme';
-import { isPaidThemeId, isThemeId } from '../types/theme';
+import { PAID_THEME_IDS, isPaidThemeId, isThemeId } from '../types/theme';
+
+export function allPaidThemeIds(): PaidThemeId[] {
+  return [...PAID_THEME_IDS];
+}
 
 export function productIdForPaidTheme(themeId: PaidThemeId): string {
   return PAID_THEME_PRODUCT_IDS[themeId];
