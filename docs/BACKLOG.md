@@ -127,7 +127,8 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
     — [x] Home Store entry is a corner control, not a fourth post sign
 - **Next, pre-freeze target (decided by Mike, Nov 30, 2026): Barry theme for Backseat.** A purchasable theme (IAP) that is a crossover with Mike's Barry picture book. Ships in iOS 1.7 together with Guess the State (On-Phone Games); submit to review around Dec 18, 2026, before the Dec 20-Jan 3 freeze. Code starts in plan mode. Never mention prices in marketing notes.
   — Scope (locked by Mike, Nov 30, 2026): same surfaces as the other themes (all five games); no redo of the 63 plate scenes; no special in-game extras for now except a Barry Hangman character
-  — In-game extras (Mike, Nov 30, 2026): Barry Hangman character only; no themed bingo items, falling snow / leaves, or extra theme sounds
+  — **4 seasons per screen**, picked by phone date; host stamps `themeSeason` so the trip stays on one season (Mike, Dec 2, 2026)
+  — In-game extras (Mike, Nov 30, 2026): Barry Hangman character only; no themed bingo items, falling snow / leaves, or extra theme sounds. Critters (corgi / robin / paper plane) added with the art pack.
   — Done (Mike, Dec 2, 2026): Barry IAP created in App Store Connect; product ID `com.homolworks.backseatgames.theme_barry`. Not yet attached to a version; attach when 1.7 is submitted (target around Fri Dec 18, 2026)
   — Cut line (Mike, Nov 30, 2026): if time is short around Dec 14, ship the Barry theme first; Guess the State and the Play Game category screen move after the freeze
   — Reuses the holiday-theme Store / Settings apply / host theme sync / Restore Purchases flow
@@ -135,8 +136,8 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
   — Acceptance criteria:
     — [x] Barry theme IAP product created in App Store Connect (Mike, Dec 2, 2026; product ID `com.homolworks.backseatgames.theme_barry`)
     — [ ] Barry theme IAP attached to the 1.7 submission (attach when 1.7 is submitted, target around Fri Dec 18, 2026)
-    — [ ] Barry home / host / waiting heroes and scenery packed
-    — [ ] Barry Hangman character
+    — [x] Barry home / host / waiting heroes packed (4 seasons; lobby/gameplay stay on Classic rotation)
+    — [x] Barry Hangman character (4 seasonal doodles)
     — [x] Theme id / SKU wired in code (Store, Settings, Restore, host sync); Classic art stand-in until Barry stills exist
     — [ ] Purchasable via IAP (sandbox / TestFlight verify); Restore Purchases restores it
     — [ ] Preview in Store before buying; apply in Settings; host theme syncs to joiners without them buying

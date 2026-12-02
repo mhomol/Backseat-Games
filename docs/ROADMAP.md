@@ -83,10 +83,10 @@ Shipped through App Store **1.3.0** (approved). Hangman + Color Catch shipped in
 A new purchasable theme (IAP) that is a crossover with Mike's Barry picture book, so Backseat gets a Barry look and feel.
 
 - Reuse the holiday-theme plumbing (Store, Settings apply, host theme sync, Restore Purchases) rather than new infrastructure, unless planning finds a reason not to.
-- Art: home / host / waiting heroes, scenery, and a Hangman character. **All new art in the book 2 style; no reuse of book 1 art** (Mike, Nov 30, 2026). Follow the Barry art rules; the Barry workspace stays the read-only art source.
+- Art: home / host / waiting heroes (4 seasons per screen), Classic in-game scenery rotation, and seasonal Hangman characters. **All new art in the book 2 style; no reuse of book 1 art** (Mike, Nov 30, 2026). Follow the Barry art rules; the Barry workspace stays the read-only art source. Season is picked from the phone date; the host stamps it on the session so joiners match and it does not flip mid-trip.
 - IAP: product created in App Store Connect by Mike, Dec 2, 2026 — product ID `com.homolworks.backseatgames.theme_barry`. Not yet attached to a version; attach it when 1.7 is submitted (target around Fri Dec 18, 2026).
 - **Scope (locked by Mike, Nov 30, 2026):** the Barry theme covers the same surfaces as the other themes (all five games), with no redo of the 63 plate scenes. No special in-game extras for now except a Barry Hangman character.
-- **In-game extras (Mike, Nov 30, 2026):** the Barry Hangman character is the only one for now. No themed bingo items, falling snow or leaves, or extra theme sounds for Barry.
+- **In-game extras (Mike, Nov 30, 2026):** the Barry Hangman character is the only one for now. No themed bingo items, falling snow or leaves, or extra theme sounds for Barry. Pack-level critters (corgi, robin, paper plane) ship with the art.
 - Done (Mike, Dec 2, 2026): Barry IAP created in App Store Connect; product ID `com.homolworks.backseatgames.theme_barry`. Still to do: attach it to the 1.7 submission. Marketing notes must never mention prices.
 
 ### One on-phone puzzle: Guess the State (from the map and state puzzles idea)

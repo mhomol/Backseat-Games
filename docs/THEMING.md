@@ -12,6 +12,8 @@ Registry: `src/data/themes.ts`. IDs: `src/types/theme.ts`. Entitlement SKUs: `sr
 
 Work through these in roughly this order. Classic is the fallback if a pack list is empty or a file is missing.
 
+**Seasonal packs:** optional `ThemePack.seasonal` maps `spring` / `summer` / `fall` / `winter` to their own heroes + Hangman character. `useThemePack()` overlays the host’s stamped `themeSeason` in a trip, or the phone’s local date otherwise. Missing season → device date; missing season row → Classic heroes. Hosts stamp `themeSeason` on every new session. Northern-hemisphere month ranges for everyone.
+
 ### 1. Identity and IAP
 
 - Add the id to `THEME_IDS`, `isThemeId`, and `isPaidThemeId` (skip paid helpers if it is free).
@@ -142,19 +144,17 @@ Themed (session theme in a trip, otherwise Settings): `claim`, `win`, `horn-car`
 
 Paid crossover with Mike's Barry picture book. IAP product ID `com.homolworks.backseatgames.theme_barry` (created in App Store Connect Dec 2, 2026). Store / Settings display name is **Barry**.
 
-Until book-2 art is packed, the pack uses Classic heroes (same `classicHeroes` sources and sky samples) and empty `scenery` so gameplay falls back to Classic's seven-still rotation. No weather, extra critters, themed sounds, bingo extras, or logo overlay.
-
-Hangman uses the Classic hitchhiker for now. **A Barry Hangman character comes later** when that art exists; do not invent a character type until the doodle is ready.
+**Four seasons per screen**, picked from the phone date (Mar–May spring, Jun–Aug summer, Sep–Nov fall, Dec–Feb winter; northern hemisphere for everyone). The host stamps `themeSeason` on the session next to `themeId`; joiners render the host’s season and it stays fixed for the trip. Store preview uses the current device season’s Home hero. Join uses that season’s waiting still; lobby and gameplay stay on Classic’s scenery rotation (`scenery` is empty).
 
 | Piece | What it is |
 |-------|------------|
 | IAP | `com.homolworks.backseatgames.theme_barry` |
 | Free square | Road Trip! (Classic) |
 | Ambient | none |
-| Critters | plane, bird, gopher (Classic) |
-| Heroes | Classic stand-in until Barry stills are packed |
+| Critters | paper plane, robin, corgi (pack-level, not seasonal) |
+| Heroes | 4 seasons × home / host / waiting (`themes/barry/<season>/`) |
 | Scenery | empty → Classic rotation |
-| Hangman | Hitchhiker stand-in (**Barry Hangman character later**) |
+| Hangman | `barry-spring` / `barry-summer` / `barry-fall` / `barry-winter` |
 | Sounds | Classic |
 | Bingo extras | none |
 | Tile garnish | none |

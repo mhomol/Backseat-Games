@@ -31,8 +31,9 @@ import { stripHangmanSecret } from '../games/hangman';
 import { mergeGameRules } from '../data/defaultPreferences';
 import { collectNewlySpottedPlates } from '../utils/collectSpottedPlates';
 import { canStartHostedSession } from '../utils/hostEntitlement';
-import { isThemeId } from '../types/theme';
+import { isThemeId, isThemeSeason } from '../types/theme';
 import { resolveSelectableTheme } from '../utils/themeEntitlement';
+import { seasonFromDate } from '../utils/themeSeason';
 import { usePlateCollectionStore } from './plateCollectionStore';
 import type { ColorCatchDifficulty, GameRules, HangmanDifficulty } from '../types/preferences';
 
@@ -93,9 +94,11 @@ export const useSessionStore = create<SessionStore>((set, get) => {
       .recordFinishedSession(previousSession, nextSession, localPlayerId);
     const spotted = collectNewlySpottedPlates(previousSession, nextSession, localPlayerId);
     usePlateCollectionStore.getState().recordSpotted(spotted);
-    const session = isThemeId(nextSession.themeId)
-      ? nextSession
-      : { ...nextSession, themeId: 'classic' as const };
+    const session = {
+      ...nextSession,
+      themeId: isThemeId(nextSession.themeId) ? nextSession.themeId : ('classic' as const),
+      themeSeason: isThemeSeason(nextSession.themeSeason) ? nextSession.themeSeason : undefined,
+    };
     set({ session, ...extra });
   };
 
@@ -325,7 +328,14 @@ export const useSessionStore = create<SessionStore>((set, get) => {
         usePreferencesStore.getState().preferences.selectedThemeId,
         usePurchaseStore.getState().ownedThemeIds,
       );
-      let session = createSession(sessionId, host, gameType, gameRules, themeId);
+      let session = createSession(
+        sessionId,
+        host,
+        gameType,
+        gameRules,
+        themeId,
+        seasonFromDate(new Date()),
+      );
       void savePlayerName(hostName);
 
       if (solo) {

@@ -15,29 +15,12 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
+import type { GroundCritter, SkyBird, SkyFlyer } from '@/data/themeCritters';
 
-export type SkyFlyer = 'plane' | 'sleigh' | 'balloon' | 'witch';
-export type SkyBird = 'bird' | 'turkey' | 'dove' | 'raven';
-export type GroundCritter = 'gopher' | 'fox' | 'reindeer' | 'ghost';
+export type { AmbientCritterSet, GroundCritter, SkyBird, SkyFlyer } from '@/data/themeCritters';
+export { crittersForThemeId } from '@/data/themeCritters';
+
 type CritterKind = SkyFlyer | SkyBird | GroundCritter;
-
-export type AmbientCritterSet = {
-  skyFlyer: SkyFlyer;
-  skyBird: SkyBird;
-  groundCritter: GroundCritter;
-};
-
-const CRITTERS_BY_THEME: Record<string, AmbientCritterSet> = {
-  classic: { skyFlyer: 'plane', skyBird: 'bird', groundCritter: 'gopher' },
-  thanksgiving: { skyFlyer: 'balloon', skyBird: 'turkey', groundCritter: 'fox' },
-  christmas: { skyFlyer: 'sleigh', skyBird: 'dove', groundCritter: 'reindeer' },
-  halloween: { skyFlyer: 'witch', skyBird: 'raven', groundCritter: 'ghost' },
-  barry: { skyFlyer: 'plane', skyBird: 'bird', groundCritter: 'gopher' },
-};
-
-export function crittersForThemeId(themeId: string): AmbientCritterSet {
-  return CRITTERS_BY_THEME[themeId] ?? CRITTERS_BY_THEME.classic!;
-}
 
 type AmbientSceneryEffectsProps = {
   skyFlyer?: SkyFlyer;
@@ -80,6 +63,13 @@ const ravenFrames = [
 ];
 const ghostUp = require('../../../assets/branding/critters/ghost-up.png');
 const ghostWink = require('../../../assets/branding/critters/ghost-wink.png');
+const robinFrames = [
+  require('../../../assets/branding/critters/robin-1.png'),
+  require('../../../assets/branding/critters/robin-2.png'),
+];
+const paperPlaneSprite = require('../../../assets/branding/critters/paper-plane.png');
+const corgiUp = require('../../../assets/branding/critters/corgi-up.png');
+const corgiWink = require('../../../assets/branding/critters/corgi-wink.png');
 
 function randomGapMs(): number {
   return 12000 + Math.floor(Math.random() * 28000);
@@ -95,11 +85,19 @@ function pickCritter(
 }
 
 function isSkyFlyer(kind: CritterKind): kind is SkyFlyer {
-  return kind === 'plane' || kind === 'sleigh' || kind === 'balloon' || kind === 'witch';
+  return (
+    kind === 'plane' ||
+    kind === 'sleigh' ||
+    kind === 'balloon' ||
+    kind === 'witch' ||
+    kind === 'paperplane'
+  );
 }
 
 function isSkyBird(kind: CritterKind): kind is SkyBird {
-  return kind === 'bird' || kind === 'turkey' || kind === 'dove' || kind === 'raven';
+  return (
+    kind === 'bird' || kind === 'turkey' || kind === 'dove' || kind === 'raven' || kind === 'robin'
+  );
 }
 
 /**
@@ -172,13 +170,13 @@ export function AmbientSceneryEffects({
         flapId = setInterval(() => {
           setPlaneFrame((frame) => (frame === 0 ? 1 : 0));
         }, 200);
-      } else if (kind !== 'balloon') {
+      } else if (kind !== 'balloon' && kind !== 'paperplane') {
         flapId = setInterval(() => {
           setPlaneFrame((frame) => (frame === 0 ? 1 : 0));
         }, 90);
       }
-      const duration =
-        (kind === 'balloon' ? 11000 : 8000) + Math.floor(Math.random() * 3000);
+      const durationBase = kind === 'balloon' ? 11000 : kind === 'paperplane' ? 9000 : 8000;
+      const duration = durationBase + Math.floor(Math.random() * 3000);
       translateX.value = withTiming(-180, {
         duration,
         easing: Easing.linear,
@@ -288,7 +286,11 @@ export function AmbientSceneryEffects({
   }
 
   const positionStyle =
-    active === 'gopher' || active === 'fox' || active === 'reindeer' || active === 'ghost'
+    active === 'gopher' ||
+    active === 'fox' ||
+    active === 'reindeer' ||
+    active === 'ghost' ||
+    active === 'corgi'
       ? styles.gopherAnchor
       : styles.skyAnchor;
 
@@ -319,6 +321,10 @@ export function AmbientSceneryEffects({
     critter = (
       <Image source={balloonSprite} style={styles.balloon} resizeMode="contain" />
     );
+  } else if (active === 'paperplane') {
+    critter = (
+      <Image source={paperPlaneSprite} style={styles.planeBody} resizeMode="contain" />
+    );
   } else if (active === 'witch') {
     critter = (
       <Image source={witchFrames[planeFrame]} style={styles.witch} resizeMode="contain" />
@@ -338,6 +344,10 @@ export function AmbientSceneryEffects({
   } else if (active === 'raven') {
     critter = (
       <Image source={ravenFrames[birdFrame]} style={styles.dove} resizeMode="contain" />
+    );
+  } else if (active === 'robin') {
+    critter = (
+      <Image source={robinFrames[birdFrame]} style={styles.dove} resizeMode="contain" />
     );
   } else if (active === 'fox') {
     critter = (
@@ -359,6 +369,14 @@ export function AmbientSceneryEffects({
     critter = (
       <Image
         source={gopherWinkOn ? ghostWink : ghostUp}
+        style={styles.gopher}
+        resizeMode="contain"
+      />
+    );
+  } else if (active === 'corgi') {
+    critter = (
+      <Image
+        source={gopherWinkOn ? corgiWink : corgiUp}
         style={styles.gopher}
         resizeMode="contain"
       />

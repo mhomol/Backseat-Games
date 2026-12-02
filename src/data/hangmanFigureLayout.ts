@@ -157,11 +157,70 @@ const snowmanLayout: HangmanFigureLayout = {
   legRight: { dx: 14, dy: 70, width: 40, height: 44, zIndex: 1, flipX: true },
 };
 
+const barryBody = {
+  torso: { dx: 5, dy: 37, width: 34, height: 54, zIndex: 3 },
+  armLeft: { dx: -8, dy: 42, width: 19, height: 42, zIndex: 1, rotate: '22deg' as const },
+  armRight: {
+    dx: 32,
+    dy: 42,
+    width: 19,
+    height: 42,
+    zIndex: 1,
+    flipX: true,
+    flipOnImage: true,
+    rotate: '-22deg' as const,
+  },
+  legLeft: {
+    dx: 2,
+    dy: 84,
+    width: 22,
+    height: 48,
+    zIndex: 4,
+    flipX: true,
+    flipOnImage: true,
+    rotate: '7deg' as const,
+    origin: 'right top' as const,
+  },
+  legRight: {
+    dx: 20,
+    dy: 84,
+    width: 22,
+    height: 48,
+    zIndex: 4,
+    rotate: '-7deg' as const,
+    origin: 'left top' as const,
+  },
+} satisfies Omit<HangmanFigureLayout, 'head'>;
+
+const barrySpringLayout: HangmanFigureLayout = {
+  ...barryBody,
+  head: { dx: 0.1, dy: -7.7, width: 43.7, height: 48.9, zIndex: 5 },
+};
+
+const barrySummerLayout: HangmanFigureLayout = {
+  ...barryBody,
+  head: { dx: 0.1, dy: -7.7, width: 43.7, height: 48.9, zIndex: 5 },
+};
+
+const barryFallLayout: HangmanFigureLayout = {
+  ...barryBody,
+  head: { dx: -5.2, dy: -16, width: 52.4, height: 61.6, zIndex: 5 },
+};
+
+const barryWinterLayout: HangmanFigureLayout = {
+  ...barryBody,
+  head: { dx: 1.2, dy: -12.1, width: 48, height: 62.3, zIndex: 5 },
+};
+
 const LAYOUTS: Partial<Record<HangmanCharacter, HangmanFigureLayout>> = {
   hitchhiker: hitchhikerLayout,
   skeleton: skeletonLayout,
   pilgrim: pilgrimLayout,
   snowman: snowmanLayout,
+  'barry-spring': barrySpringLayout,
+  'barry-summer': barrySummerLayout,
+  'barry-fall': barryFallLayout,
+  'barry-winter': barryWinterLayout,
 };
 
 export function hangmanFigureLayout(

@@ -1,5 +1,5 @@
 import type { ColorCatchDifficulty, GameRules, HangmanDifficulty } from './preferences';
-import type { ThemeId } from './theme';
+import type { ThemeId, ThemeSeason } from './theme';
 
 export type GameType =
   | 'license-plates'
@@ -44,6 +44,11 @@ export interface SessionState {
   gameRules: GameRules;
   /** Host look for this trip. Joiners render this even without owning the IAP. */
   themeId: ThemeId;
+  /**
+   * Host season at session create. Frozen for the trip. Absent on older builds;
+   * joiners then pick from the device date.
+   */
+  themeSeason?: ThemeSeason;
   gameState: GameState | null;
   winnerId: string | null;
   lastRejection: { playerId: string; reason: string } | null;

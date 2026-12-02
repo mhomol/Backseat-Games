@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 import { sceneryImages, type SceneryVariant } from './brandAssets';
 import { gameSceneryRotation, type GameSceneryEntry } from './gameSceneryRotation';
-import type { HangmanCharacter, ThemeAmbient, ThemeId } from '../types/theme';
+import type { HangmanCharacter, ThemeAmbient, ThemeId, ThemeSeason } from '../types/theme';
 import type { PaidThemeId } from '../types/theme';
 import {
   BARRY_THEME_PRODUCT_ID,
@@ -11,11 +11,19 @@ import {
 } from '../types/purchases';
 import holidayBingo from './bingo-holiday-items.json';
 import type { BingoItem } from '../types/game';
+import { BARRY_SEASON_HANGMAN, BARRY_SEASON_SKIES } from './barrySeasonMeta';
 
 export type HeroArt = {
   source: ImageSourcePropType;
   /** Top-of-this-file average. Letterbox + stack header when this hero is showing. */
   sky: string;
+};
+
+export type ThemeSeasonLook = {
+  /** Loading-shell fallback; use this season's home-hero sample. */
+  sky: string;
+  hangmanCharacter: HangmanCharacter;
+  heroes: Record<SceneryVariant, HeroArt>;
 };
 
 export type ThemePack = {
@@ -31,6 +39,8 @@ export type ThemePack = {
   /** Empty = use classic game scenery rotation until holiday art is promoted. */
   scenery: GameSceneryEntry[];
   heroes: Record<SceneryVariant, HeroArt>;
+  /** When set, `resolveThemePack` overlays the matching season's heroes + Hangman. */
+  seasonal?: Record<ThemeSeason, ThemeSeasonLook>;
 };
 
 const thanksgivingExtras = holidayBingo.thanksgiving as BingoItem[];
@@ -66,6 +76,18 @@ const halloweenMaze = require('../../assets/branding/themes/halloween/halloween-
 const halloweenTrickOrTreat = require('../../assets/branding/themes/halloween/halloween-trickortreat.webp');
 const halloweenHome = require('../../assets/branding/themes/halloween/home-hero.webp');
 const halloweenHost = require('../../assets/branding/themes/halloween/host-hero.webp');
+const barrySpringHome = require('../../assets/branding/themes/barry/spring/home-hero.webp');
+const barrySpringHost = require('../../assets/branding/themes/barry/spring/host-hero.webp');
+const barrySpringWaiting = require('../../assets/branding/themes/barry/spring/waiting-hero.webp');
+const barrySummerHome = require('../../assets/branding/themes/barry/summer/home-hero.webp');
+const barrySummerHost = require('../../assets/branding/themes/barry/summer/host-hero.webp');
+const barrySummerWaiting = require('../../assets/branding/themes/barry/summer/waiting-hero.webp');
+const barryFallHome = require('../../assets/branding/themes/barry/fall/home-hero.webp');
+const barryFallHost = require('../../assets/branding/themes/barry/fall/host-hero.webp');
+const barryFallWaiting = require('../../assets/branding/themes/barry/fall/waiting-hero.webp');
+const barryWinterHome = require('../../assets/branding/themes/barry/winter/home-hero.webp');
+const barryWinterHost = require('../../assets/branding/themes/barry/winter/host-hero.webp');
+const barryWinterWaiting = require('../../assets/branding/themes/barry/winter/waiting-hero.webp');
 
 const thanksgivingHeroes: Record<SceneryVariant, HeroArt> = {
   home: { source: thanksgivingHome, sky: '#FB9D46' },
@@ -86,6 +108,64 @@ const halloweenHeroes: Record<SceneryVariant, HeroArt> = {
   host: { source: halloweenHost, sky: '#150820' },
   join: { source: halloweenWaiting, sky: '#281F1D' },
   lobby: { source: halloweenWaiting, sky: '#281F1D' },
+};
+
+function barrySeasonHeroes(
+  home: HeroArt['source'],
+  host: HeroArt['source'],
+  waiting: HeroArt['source'],
+  sky: string,
+): Record<SceneryVariant, HeroArt> {
+  const waitingArt = { source: waiting, sky };
+  return {
+    home: { source: home, sky },
+    host: { source: host, sky },
+    join: waitingArt,
+    lobby: waitingArt,
+  };
+}
+
+const barrySeasonal: Record<ThemeSeason, ThemeSeasonLook> = {
+  spring: {
+    sky: BARRY_SEASON_SKIES.spring.home,
+    hangmanCharacter: BARRY_SEASON_HANGMAN.spring,
+    heroes: barrySeasonHeroes(
+      barrySpringHome,
+      barrySpringHost,
+      barrySpringWaiting,
+      BARRY_SEASON_SKIES.spring.home,
+    ),
+  },
+  summer: {
+    sky: BARRY_SEASON_SKIES.summer.home,
+    hangmanCharacter: BARRY_SEASON_HANGMAN.summer,
+    heroes: barrySeasonHeroes(
+      barrySummerHome,
+      barrySummerHost,
+      barrySummerWaiting,
+      BARRY_SEASON_SKIES.summer.home,
+    ),
+  },
+  fall: {
+    sky: BARRY_SEASON_SKIES.fall.home,
+    hangmanCharacter: BARRY_SEASON_HANGMAN.fall,
+    heroes: barrySeasonHeroes(
+      barryFallHome,
+      barryFallHost,
+      barryFallWaiting,
+      BARRY_SEASON_SKIES.fall.home,
+    ),
+  },
+  winter: {
+    sky: BARRY_SEASON_SKIES.winter.home,
+    hangmanCharacter: BARRY_SEASON_HANGMAN.winter,
+    heroes: barrySeasonHeroes(
+      barryWinterHome,
+      barryWinterHost,
+      barryWinterWaiting,
+      BARRY_SEASON_SKIES.winter.home,
+    ),
+  },
 };
 
 export const themePacks: Record<ThemeId, ThemePack> = {
@@ -230,19 +310,19 @@ export const themePacks: Record<ThemeId, ThemePack> = {
     ],
     heroes: christmasHeroes,
   },
-  // Stand-in: Classic heroes/scenery/sounds/critters until book-2 Barry art is packed.
-  // Hangman stays hitchhiker until a Barry Hangman character exists.
+  // Unresolved row is a Classic-shaped fallback; `resolveThemePack` overlays a season.
   barry: {
     id: 'barry',
     name: 'Barry',
     productId: BARRY_THEME_PRODUCT_ID,
-    sky: '#59B9E1',
+    sky: '#FEEEBF',
     ambient: 'classic',
-    hangmanCharacter: 'hitchhiker',
+    hangmanCharacter: 'barry-spring',
     freeCenterLabel: 'Road Trip!',
     extraBingoItems: [],
     scenery: [],
-    heroes: classicHeroes,
+    heroes: barrySeasonal.spring.heroes,
+    seasonal: barrySeasonal,
   },
 };
 

@@ -7,7 +7,7 @@ Promoted from `assets/branding/drafts/*-hero-v1.png` (720×1456 WebP). Wired in 
 | Thanksgiving | `thanksgiving/home-hero.webp` | `thanksgiving/host-hero.webp` | `thanksgiving/waiting-hero.webp` |
 | Christmas | `christmas/home-hero.webp` | `christmas/host-hero.webp` | `christmas/waiting-hero.webp` |
 | Halloween | `halloween/home-hero.webp` | `halloween/host-hero.webp` | `halloween/waiting-hero.webp` plus cemetery, chapel, maze, trick-or-treat |
-| Barry | *(not packed yet — Classic heroes/scenery stand-in in `src/data/themes.ts`)* | | |
+| Barry | `barry/<season>/home-hero.webp` | `barry/<season>/host-hero.webp` | `barry/<season>/waiting-hero.webp` (join only; lobby/gameplay use Classic rotation) |
 
 Home wordmarks are the logo-beat stills (Thanksgiving pumpkin-O, Halloween pin eyes, Christmas tree-O). Christmas lights stay a code overlay. Thanksgiving host is **v2** so the bingo arrow reads TRAVEL BINGO.
 
