@@ -21,6 +21,7 @@ import {
 import type { PaidThemeId } from '../types/theme';
 import { hasHostUnlockPurchase } from '../utils/hostEntitlement';
 import {
+  allPaidThemeIds,
   mergeOwnedThemes,
   ownedThemesFromPurchases,
   paidThemeIdForProduct,
@@ -37,11 +38,9 @@ export type IapInitResult = {
   themePrices: ThemePriceMap;
 };
 
-const DEFAULT_THEME_PRICES: ThemePriceMap = {
-  halloween: THEME_FALLBACK_PRICE,
-  thanksgiving: THEME_FALLBACK_PRICE,
-  christmas: THEME_FALLBACK_PRICE,
-};
+const DEFAULT_THEME_PRICES: ThemePriceMap = Object.fromEntries(
+  allPaidThemeIds().map((themeId) => [themeId, THEME_FALLBACK_PRICE]),
+) as ThemePriceMap;
 
 let connected = false;
 let listenersAttached = false;
@@ -87,20 +86,15 @@ function pricesFromProducts(products: Product[] | undefined): {
   const host = bySku.get(HOST_UNLOCK_PRODUCT_ID);
   return {
     hostPrice: formatProductPrice(host as Product | undefined, HOST_UNLOCK_FALLBACK_PRICE),
-    themePrices: {
-      halloween: formatProductPrice(
-        bySku.get(productIdForPaidTheme('halloween')) as Product | undefined,
-        THEME_FALLBACK_PRICE,
-      ),
-      thanksgiving: formatProductPrice(
-        bySku.get(productIdForPaidTheme('thanksgiving')) as Product | undefined,
-        THEME_FALLBACK_PRICE,
-      ),
-      christmas: formatProductPrice(
-        bySku.get(productIdForPaidTheme('christmas')) as Product | undefined,
-        THEME_FALLBACK_PRICE,
-      ),
-    },
+    themePrices: Object.fromEntries(
+      allPaidThemeIds().map((themeId) => [
+        themeId,
+        formatProductPrice(
+          bySku.get(productIdForPaidTheme(themeId)) as Product | undefined,
+          THEME_FALLBACK_PRICE,
+        ),
+      ]),
+    ) as ThemePriceMap,
   };
 }
 
@@ -200,7 +194,7 @@ export async function initHostUnlockIap(): Promise<IapInitResult> {
     return {
       hostUnlocked: true,
       productPrice: HOST_UNLOCK_FALLBACK_PRICE,
-      ownedThemeIds: ['halloween', 'thanksgiving', 'christmas'],
+      ownedThemeIds: allPaidThemeIds(),
       themePrices: DEFAULT_THEME_PRICES,
     };
   }
@@ -332,7 +326,7 @@ export async function restoreAllPurchases(): Promise<{
   if (__DEV__) {
     return {
       hostUnlocked: true,
-      ownedThemeIds: ['halloween', 'thanksgiving', 'christmas'],
+      ownedThemeIds: allPaidThemeIds(),
     };
   }
 

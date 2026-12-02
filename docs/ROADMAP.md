@@ -101,7 +101,7 @@ A new purchasable theme (IAP) that is a crossover with Mike's Barry picture book
 1. **Nov 30–Dec 2:** plan mode for both items (puzzle and theme scope locked Nov 30).
 2. **Dec 1–8:** Barry theme art (heroes, scenery, Hangman character); IAP created in App Store Connect (Mike, Dec 2, 2026).
 3. **Dec 3–11:** build Guess the State (outline art, rounds, scoring, theme-aware look).
-4. **Dec 7–12:** wire the Barry theme into Store / Settings / host sync.
+4. **Dec 7–12:** wire the Barry theme into Store / Settings / host sync. Wiring can land first with Classic art as a stand-in (Mike approved starting that before Barry stills exist).
 5. **Dec 14–17:** TestFlight, device smoke test, sandbox purchase + Restore.
 6. **~Dec 18:** submit 1.7 with the IAP attached. Dec 19 is buffer for a review fix.
 

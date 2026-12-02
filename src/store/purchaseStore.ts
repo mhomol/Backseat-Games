@@ -10,7 +10,7 @@ import {
   type ThemePriceMap,
 } from '../services/iapService';
 import { canHost } from '../utils/hostEntitlement';
-import { mergeOwnedThemes, ownsTheme } from '../utils/themeEntitlement';
+import { allPaidThemeIds, mergeOwnedThemes, ownsTheme } from '../utils/themeEntitlement';
 
 interface PurchaseStore {
   hostUnlocked: boolean;
@@ -31,15 +31,13 @@ interface PurchaseStore {
 
 export const usePurchaseStore = create<PurchaseStore>((set, get) => ({
   hostUnlocked: __DEV__ || !isIapSupported(),
-  ownedThemeIds: __DEV__ ? ['halloween', 'thanksgiving', 'christmas'] : [],
+  ownedThemeIds: __DEV__ ? allPaidThemeIds() : [],
   loaded: false,
   busy: false,
   productPrice: HOST_UNLOCK_FALLBACK_PRICE,
-  themePrices: {
-    halloween: THEME_FALLBACK_PRICE,
-    thanksgiving: THEME_FALLBACK_PRICE,
-    christmas: THEME_FALLBACK_PRICE,
-  },
+  themePrices: Object.fromEntries(
+    allPaidThemeIds().map((themeId) => [themeId, THEME_FALLBACK_PRICE]),
+  ) as ThemePriceMap,
 
   loadEntitlement: async () => {
     const result = await initHostUnlockIap();

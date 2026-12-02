@@ -10,6 +10,19 @@ import { useSessionStore } from '@/store/sessionStore';
 import type { PaidThemeId } from '@/types/theme';
 import { borders, colors, fonts, radii, spacing } from '@/theme';
 
+function storeBlurbForPaidTheme(themeId: PaidThemeId): string {
+  switch (themeId) {
+    case 'halloween':
+      return 'Dusk roadside, Trick or Trip bingo, and a ghost on Hangman.';
+    case 'thanksgiving':
+      return 'Autumn roadside, Turkey Trot bingo, and a pilgrim on Hangman.';
+    case 'christmas':
+      return 'Winter roadside, Holiday Ride bingo, and Santa on Hangman.';
+    case 'barry':
+      return 'A Barry look for the whole trip.';
+  }
+}
+
 export default function StoreScreen() {
   const selectedThemeId = usePreferencesStore((state) => state.preferences.selectedThemeId);
   const updatePreferences = usePreferencesStore((state) => state.updatePreferences);
@@ -49,7 +62,7 @@ export default function StoreScreen() {
   return (
     <SceneryScrollShell>
       <OnSkyText style={styles.lead}>
-        Holiday looks for the whole trip. Preview below, buy once, then apply anytime in Settings.
+        Looks for the whole trip. Preview below, buy once, then apply anytime in Settings.
       </OnSkyText>
       <View style={styles.card}>
         <Image source={themePacks.classic.heroes.home.source} style={styles.preview} resizeMode="cover" />
@@ -69,13 +82,7 @@ export default function StoreScreen() {
           <View key={pack.id} style={styles.card}>
             <Image source={pack.heroes.home.source} style={styles.preview} resizeMode="cover" />
             <Text style={styles.name}>{pack.name}</Text>
-            <Text style={styles.blurb}>
-              {themeId === 'halloween'
-                ? 'Dusk roadside, Trick or Trip bingo, and a ghost on Hangman.'
-                : themeId === 'thanksgiving'
-                  ? 'Autumn roadside, Turkey Trot bingo, and a pilgrim on Hangman.'
-                  : 'Winter roadside, Holiday Ride bingo, and Santa on Hangman.'}
-            </Text>
+            <Text style={styles.blurb}>{storeBlurbForPaidTheme(themeId)}</Text>
             {owned ? (
               <BigButton
                 label={inUse ? 'In use' : 'Use this theme'}

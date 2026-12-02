@@ -30,7 +30,7 @@ export function StoreEntryButton({ onPress, badge = false }: StoreEntryButtonPro
       <View pointerEvents="none" style={[styles.puffRight, styles.fill]} />
       <View pointerEvents="none" style={[styles.puffBody, styles.fill]} />
       <Text style={styles.label}>Store</Text>
-      {badge ? <View style={styles.badge} accessibilityLabel="New holiday themes" /> : null}
+      {badge ? <View style={styles.badge} accessibilityLabel="New themes" /> : null}
     </Pressable>
   );
 }

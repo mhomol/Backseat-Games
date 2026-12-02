@@ -32,6 +32,7 @@ const CRITTERS_BY_THEME: Record<string, AmbientCritterSet> = {
   thanksgiving: { skyFlyer: 'balloon', skyBird: 'turkey', groundCritter: 'fox' },
   christmas: { skyFlyer: 'sleigh', skyBird: 'dove', groundCritter: 'reindeer' },
   halloween: { skyFlyer: 'witch', skyBird: 'raven', groundCritter: 'ghost' },
+  barry: { skyFlyer: 'plane', skyBird: 'bird', groundCritter: 'gopher' },
 };
 
 export function crittersForThemeId(themeId: string): AmbientCritterSet {

@@ -90,7 +90,7 @@ export default function SettingsScreen() {
             </Text>
             <SettingsLinkRow
               label="Restore purchases"
-              description="Re-sync host unlock and holiday themes from the App Store"
+              description="Re-sync host unlock and themes from the App Store"
               onPress={() => {
                 void handleRestore();
               }}

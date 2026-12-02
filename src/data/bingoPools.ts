@@ -8,6 +8,7 @@ const extrasByTheme: Record<Exclude<ThemeId, 'classic'>, BingoItem[]> = {
   halloween: holidayBingo.halloween as BingoItem[],
   thanksgiving: holidayBingo.thanksgiving as BingoItem[],
   christmas: holidayBingo.christmas as BingoItem[],
+  barry: [],
 };
 
 const extraById: Record<string, BingoItem> = Object.fromEntries(
@@ -15,6 +16,7 @@ const extraById: Record<string, BingoItem> = Object.fromEntries(
     ...extrasByTheme.halloween,
     ...extrasByTheme.thanksgiving,
     ...extrasByTheme.christmas,
+    ...extrasByTheme.barry,
   ].map((item) => [item.id, item]),
 );
 
@@ -23,6 +25,7 @@ export const FREE_CENTER_LABEL: Record<ThemeId, string> = {
   halloween: 'Trick or Trip!',
   thanksgiving: 'Turkey Trot!',
   christmas: 'Holiday Ride!',
+  barry: 'Road Trip!',
 };
 
 export function holidayBingoItems(themeId: ThemeId): BingoItem[] {

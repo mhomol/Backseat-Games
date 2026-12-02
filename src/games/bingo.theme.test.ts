@@ -27,6 +27,12 @@ describe('themed bingo', () => {
     assert.equal(square.id, 'not-a-real-item');
   });
 
+  it('Barry uses the classic bingo pool with no extra items', () => {
+    assert.deepEqual(holidayBingoItems('barry'), []);
+    const card = generateBingoCard('barry-session', 'host', 'barry');
+    assert.equal(card.itemIds.length, 24);
+  });
+
   it('session themeId drives card generation', () => {
     const host = playerFromLocal('host', 'Host', true);
     const session = startGame(testSession('xmas-bingo', host, 'bingo', DEFAULT_GAME_RULES, 'christmas'));

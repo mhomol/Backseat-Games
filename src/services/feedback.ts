@@ -11,32 +11,41 @@ import { canAttemptOpenJingle, shouldRetrySilentPlayback } from './audioSessionP
 
 const PLAYER_OPTS = { keepAudioSessionActive: true } as const;
 
+const classicClaim = require('../../assets/sounds/claim.wav');
+const classicWin = require('../../assets/sounds/win.wav');
+const classicHornCar = require('../../assets/sounds/horn-car.wav');
+const classicHornTruck = require('../../assets/sounds/horn-truck.wav');
+
 const CLAIM_SOUNDS = {
-  classic: require('../../assets/sounds/claim.wav'),
+  classic: classicClaim,
   halloween: require('../../assets/sounds/halloween/claim.wav'),
   thanksgiving: require('../../assets/sounds/thanksgiving/claim.wav'),
   christmas: require('../../assets/sounds/christmas/claim.wav'),
+  barry: classicClaim,
 } as const;
 
 const WIN_SOUNDS = {
-  classic: require('../../assets/sounds/win.wav'),
+  classic: classicWin,
   halloween: require('../../assets/sounds/halloween/win.wav'),
   thanksgiving: require('../../assets/sounds/thanksgiving/win.wav'),
   christmas: require('../../assets/sounds/christmas/win.wav'),
+  barry: classicWin,
 } as const;
 
 const HORN_CAR_SOUNDS = {
-  classic: require('../../assets/sounds/horn-car.wav'),
+  classic: classicHornCar,
   halloween: require('../../assets/sounds/halloween/horn-car.wav'),
   thanksgiving: require('../../assets/sounds/thanksgiving/horn-car.wav'),
   christmas: require('../../assets/sounds/christmas/horn-car.wav'),
+  barry: classicHornCar,
 } as const;
 
 const HORN_TRUCK_SOUNDS = {
-  classic: require('../../assets/sounds/horn-truck.wav'),
+  classic: classicHornTruck,
   halloween: require('../../assets/sounds/halloween/horn-truck.wav'),
   thanksgiving: require('../../assets/sounds/thanksgiving/horn-truck.wav'),
   christmas: require('../../assets/sounds/christmas/horn-truck.wav'),
+  barry: classicHornTruck,
 } as const;
 
 type SharedPlayerId = 'tap' | 'invalid' | 'round-start' | 'open-jingle';
