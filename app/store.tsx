@@ -4,10 +4,12 @@ import { OnSkyText } from '@/components/brand/OnSkyText';
 import { SceneryScrollShell } from '@/components/brand/SceneryScrollShell';
 import { BigButton } from '@/components/BigButton';
 import { PAID_THEME_PACKS, themePacks } from '@/data/themes';
+import { useDeviceThemeSeason } from '@/hooks/useResolvedTheme';
 import { usePreferencesStore } from '@/store/preferencesStore';
 import { usePurchaseStore } from '@/store/purchaseStore';
 import { useSessionStore } from '@/store/sessionStore';
 import type { PaidThemeId } from '@/types/theme';
+import { resolveThemePack } from '@/utils/resolveThemePack';
 import { borders, colors, fonts, radii, spacing } from '@/theme';
 
 function storeBlurbForPaidTheme(themeId: PaidThemeId): string {
@@ -24,6 +26,7 @@ function storeBlurbForPaidTheme(themeId: PaidThemeId): string {
 }
 
 export default function StoreScreen() {
+  const deviceSeason = useDeviceThemeSeason();
   const selectedThemeId = usePreferencesStore((state) => state.preferences.selectedThemeId);
   const updatePreferences = usePreferencesStore((state) => state.updatePreferences);
   const ownsTheme = usePurchaseStore((state) => state.ownsTheme);
@@ -76,11 +79,12 @@ export default function StoreScreen() {
       </View>
       {PAID_THEME_PACKS.map((pack) => {
         const themeId = pack.id as PaidThemeId;
+        const preview = resolveThemePack(pack, deviceSeason, themePacks.classic);
         const owned = ownsTheme(themeId);
         const inUse = selectedThemeId === themeId && owned;
         return (
           <View key={pack.id} style={styles.card}>
-            <Image source={pack.heroes.home.source} style={styles.preview} resizeMode="cover" />
+            <Image source={preview.heroes.home.source} style={styles.preview} resizeMode="cover" />
             <Text style={styles.name}>{pack.name}</Text>
             <Text style={styles.blurb}>{storeBlurbForPaidTheme(themeId)}</Text>
             {owned ? (

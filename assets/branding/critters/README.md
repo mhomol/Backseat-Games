@@ -20,6 +20,9 @@ Locked selection (July 2026):
 | `witch-1.png` / `witch-2.png` | Halloween sky flyer (replaces the plane; cape/hair flap) |
 | `raven-1.png` / `raven-2.png` | Halloween 2-frame flap (replaces the bird) |
 | `ghost-up.png` / `ghost-wink.png` | Halloween peek (replaces the gopher) |
+| `corgi-up.png` / `corgi-wink.png` | Barry peek (replaces the gopher) |
+| `robin-1.png` / `robin-2.png` | Barry 2-frame flap (replaces the bird) |
+| `paper-plane.png` | Barry sky flyer (no propeller overlay; glides like the balloon) |
 
 Cream backgrounds are edge-flooded to transparent PNG alpha. Plane flies right→left
 with a **static body** + **2-frame propeller overlay** on the nose (avoids whole-body

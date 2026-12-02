@@ -38,6 +38,22 @@ const snowmanHead = require('../../assets/branding/hangman/snowman-head.png');
 const snowmanTorso = require('../../assets/branding/hangman/snowman-torso.png');
 const snowmanArm = require('../../assets/branding/hangman/snowman-arm.png');
 const snowmanLeg = require('../../assets/branding/hangman/snowman-leg.png');
+const barrySpringHead = require('../../assets/branding/hangman/barry-spring-head.png');
+const barrySpringTorso = require('../../assets/branding/hangman/barry-spring-torso.png');
+const barrySpringArm = require('../../assets/branding/hangman/barry-spring-arm.png');
+const barrySpringLeg = require('../../assets/branding/hangman/barry-spring-leg.png');
+const barrySummerHead = require('../../assets/branding/hangman/barry-summer-head.png');
+const barrySummerTorso = require('../../assets/branding/hangman/barry-summer-torso.png');
+const barrySummerArm = require('../../assets/branding/hangman/barry-summer-arm.png');
+const barrySummerLeg = require('../../assets/branding/hangman/barry-summer-leg.png');
+const barryFallHead = require('../../assets/branding/hangman/barry-fall-head.png');
+const barryFallTorso = require('../../assets/branding/hangman/barry-fall-torso.png');
+const barryFallArm = require('../../assets/branding/hangman/barry-fall-arm.png');
+const barryFallLeg = require('../../assets/branding/hangman/barry-fall-leg.png');
+const barryWinterHead = require('../../assets/branding/hangman/barry-winter-head.png');
+const barryWinterTorso = require('../../assets/branding/hangman/barry-winter-torso.png');
+const barryWinterArm = require('../../assets/branding/hangman/barry-winter-arm.png');
+const barryWinterLeg = require('../../assets/branding/hangman/barry-winter-leg.png');
 
 type SketchProps = {
   left: number;
@@ -96,6 +112,14 @@ function whoLabel(character: HangmanCharacter) {
   if (character === 'ghost') return 'Ghost';
   if (character === 'skeleton') return 'Skeleton';
   if (character === 'snowman') return 'Snowman';
+  if (
+    character === 'barry-spring' ||
+    character === 'barry-summer' ||
+    character === 'barry-fall' ||
+    character === 'barry-winter'
+  ) {
+    return 'Barry';
+  }
   return 'Roadside traveler';
 }
 
@@ -108,7 +132,7 @@ type DoodleParts = {
 
 function partBox(part: HangmanBodyPart): ViewStyle {
   const { left, top } = placeFromHead(part);
-  const rotate = part.flipOnImage ? part.rotate : undefined;
+  const rotate = part.rotate;
   const flipHere = part.flipX && !part.flipOnImage;
   const transform = [
     ...(flipHere ? ([{ scaleX: -1 }] as const) : []),
@@ -162,7 +186,9 @@ function DoodleFigure({
       z: layout.armLeft.zIndex,
       show: stage >= 3,
       node: (
-        <Image source={parts.arm} style={partBox(layout.armLeft) as ImageStyle} resizeMode="contain" />
+        <View style={partBox(layout.armLeft)}>
+          <Image source={parts.arm} style={partImage(layout.armLeft)} resizeMode="contain" />
+        </View>
       ),
     },
     {
@@ -170,11 +196,9 @@ function DoodleFigure({
       z: layout.armRight.zIndex,
       show: stage >= 4,
       node: (
-        <Image
-          source={parts.arm}
-          style={partBox(layout.armRight) as ImageStyle}
-          resizeMode="contain"
-        />
+        <View style={partBox(layout.armRight)}>
+          <Image source={parts.arm} style={partImage(layout.armRight)} resizeMode="contain" />
+        </View>
       ),
     },
     {
@@ -300,6 +324,66 @@ export function HangmanDrawing({
           torso: snowmanTorso,
           arm: snowmanArm,
           leg: snowmanLeg,
+        }}
+      />
+    );
+  }
+  if (character === 'barry-spring') {
+    return (
+      <DoodleFigure
+        stage={stage}
+        maxMisses={maxMisses}
+        character={character}
+        parts={{
+          head: barrySpringHead,
+          torso: barrySpringTorso,
+          arm: barrySpringArm,
+          leg: barrySpringLeg,
+        }}
+      />
+    );
+  }
+  if (character === 'barry-summer') {
+    return (
+      <DoodleFigure
+        stage={stage}
+        maxMisses={maxMisses}
+        character={character}
+        parts={{
+          head: barrySummerHead,
+          torso: barrySummerTorso,
+          arm: barrySummerArm,
+          leg: barrySummerLeg,
+        }}
+      />
+    );
+  }
+  if (character === 'barry-fall') {
+    return (
+      <DoodleFigure
+        stage={stage}
+        maxMisses={maxMisses}
+        character={character}
+        parts={{
+          head: barryFallHead,
+          torso: barryFallTorso,
+          arm: barryFallArm,
+          leg: barryFallLeg,
+        }}
+      />
+    );
+  }
+  if (character === 'barry-winter') {
+    return (
+      <DoodleFigure
+        stage={stage}
+        maxMisses={maxMisses}
+        character={character}
+        parts={{
+          head: barryWinterHead,
+          torso: barryWinterTorso,
+          arm: barryWinterArm,
+          leg: barryWinterLeg,
         }}
       />
     );

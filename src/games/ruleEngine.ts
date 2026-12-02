@@ -6,8 +6,9 @@ import type {
   SessionState,
 } from '../types/game';
 import type { GameRules } from '../types/preferences';
-import type { ThemeId } from '../types/theme';
-import { isThemeId } from '../types/theme';
+import type { ThemeId, ThemeSeason } from '../types/theme';
+import { isThemeId, isThemeSeason } from '../types/theme';
+import { seasonFromDate } from '../utils/themeSeason';
 import { createBingoState, applyBingoAction } from './bingo';
 import { applyColorCatchAction, createColorCatchState, getColorCatchMarkCount } from './colorCatch';
 import { applyHangmanAction, createHangmanState, resolveHangmanWinner } from './hangman';
@@ -24,6 +25,7 @@ export function createSession(
   gameType: GameType,
   gameRules: GameRules,
   themeId: ThemeId = 'classic',
+  themeSeason?: ThemeSeason,
 ): SessionState {
   return {
     sessionId,
@@ -33,6 +35,7 @@ export function createSession(
     hostId: host.id,
     gameRules,
     themeId: isThemeId(themeId) ? themeId : 'classic',
+    themeSeason: isThemeSeason(themeSeason) ? themeSeason : seasonFromDate(new Date()),
     gameState: null,
     winnerId: null,
     lastRejection: null,
