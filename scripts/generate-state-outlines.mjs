@@ -10,7 +10,11 @@
  *
  * Usage:
  *   node scripts/generate-state-outlines.mjs
+ *   node scripts/generate-state-outlines.mjs --only AK,HI
  *   node scripts/generate-state-outlines.mjs --sheet /tmp/outlines-sheet.png
+ *
+ * Per-state draw options (STATE_DRAW_OPTIONS) clip Alaska west of 172°W and
+ * keep Hawaii to the eight main islands, with a slight dilate on the smallest.
  */
 import { Buffer } from 'node:buffer';
 import { createWriteStream } from 'node:fs';
@@ -34,6 +38,42 @@ const PADDING = 0.1;
 const FILL = '#FFF8EE';
 const STROKE = '#4A4F58';
 const STROKE_WIDTH = 10;
+
+/**
+ * Optional clip / simplify / enlarge so a state reads at phone size.
+ * Longitude: west of 172°W is lon < -172; antimeridian islands have lon > 0.
+ *
+ * @typedef {{
+ *   minLon?: number,
+ *   maxLon?: number,
+ *   minLat?: number,
+ *   maxLat?: number,
+ *   dropPositiveLon?: boolean,
+ *   minRingArea?: number,
+ *   dilateRingAreaBelow?: number,
+ *   dilateScale?: number,
+ * }} StateDrawOptions
+ * @type {Record<string, StateDrawOptions>}
+ */
+const STATE_DRAW_OPTIONS = {
+  AK: {
+    // Mainland + panhandle + nearby islands (St. Lawrence, Kodiak, Unalaska).
+    minLon: -172,
+    dropPositiveLon: true,
+    minRingArea: 0.05,
+  },
+  HI: {
+    // Eight main islands only; Northwestern chain is west of Niihau.
+    minLon: -160.5,
+    maxLon: -154.7,
+    minLat: 18.8,
+    maxLat: 22.4,
+    // Kahoolawe, Lanai, Niihau. Molokai is already large enough; dilating it
+    // fuses with Maui at this stroke width.
+    dilateRingAreaBelow: 0.055,
+    dilateScale: 2.2,
+  },
+};
 
 const US_STATE_CODES = new Set([
   'AL',
@@ -185,6 +225,66 @@ function unwrapAntimeridian(rings) {
   return rings.map((ring) => ring.map(([x, y]) => [x > 0 ? x - 360 : x, y]));
 }
 
+function ringArea(ring) {
+  const { minX, minY, maxX, maxY } = boundsOf([ring]);
+  return (maxX - minX) * (maxY - minY);
+}
+
+function ringCentroid(ring) {
+  let sx = 0;
+  let sy = 0;
+  for (const [x, y] of ring) {
+    sx += x;
+    sy += y;
+  }
+  return [sx / ring.length, sy / ring.length];
+}
+
+function dilateRing(ring, scale) {
+  const [cx, cy] = ringCentroid(ring);
+  return ring.map(([x, y]) => [cx + (x - cx) * scale, cy + (y - cy) * scale]);
+}
+
+/** @param {number[][][]} rings @param {StateDrawOptions | undefined} options */
+function applyStateOptions(rings, options) {
+  if (!options) {
+    return rings;
+  }
+  const kept = [];
+  for (const ring of rings) {
+    if (ring.length < 3) {
+      continue;
+    }
+    const [cx, cy] = ringCentroid(ring);
+    if (options.dropPositiveLon && cx > 0) {
+      continue;
+    }
+    if (options.minLon != null && cx < options.minLon) {
+      continue;
+    }
+    if (options.maxLon != null && cx > options.maxLon) {
+      continue;
+    }
+    if (options.minLat != null && cy < options.minLat) {
+      continue;
+    }
+    if (options.maxLat != null && cy > options.maxLat) {
+      continue;
+    }
+    if (options.minRingArea != null && ringArea(ring) < options.minRingArea) {
+      continue;
+    }
+    const next =
+      options.dilateRingAreaBelow != null &&
+      options.dilateScale != null &&
+      ringArea(ring) < options.dilateRingAreaBelow
+        ? dilateRing(ring, options.dilateScale)
+        : ring;
+    kept.push(next);
+  }
+  return kept;
+}
+
 function boundsOf(rings) {
   let minX = Infinity;
   let minY = Infinity;
@@ -201,8 +301,8 @@ function boundsOf(rings) {
   return { minX, minY, maxX, maxY };
 }
 
-function ringsToPath(rings) {
-  const shifted = unwrapAntimeridian(rings);
+function ringsToPath(rings, options) {
+  const shifted = unwrapAntimeridian(applyStateOptions(rings, options));
   const { minX, minY, maxX, maxY } = boundsOf(shifted);
   const width = maxX - minX || 1;
   const height = maxY - minY || 1;
@@ -320,6 +420,16 @@ async function main() {
     sheetFlag >= 0
       ? process.argv[sheetFlag + 1] ?? join(OUT_DIR, 'contact-sheet.png')
       : null;
+  const onlyFlag = process.argv.indexOf('--only');
+  const onlyCodes =
+    onlyFlag >= 0
+      ? new Set(
+          (process.argv[onlyFlag + 1] ?? '')
+            .split(',')
+            .map((code) => code.trim().toUpperCase())
+            .filter(Boolean),
+        )
+      : null;
 
   await mkdir(CACHE_DIR, { recursive: true });
   await mkdir(OUT_DIR, { recursive: true });
@@ -351,7 +461,14 @@ async function main() {
     if (!US_STATE_CODES.has(code)) {
       continue;
     }
-    const pathD = ringsToPath(geometries[i]);
+    if (onlyCodes && !onlyCodes.has(code)) {
+      continue;
+    }
+    const prepared = applyStateOptions(geometries[i], STATE_DRAW_OPTIONS[code]);
+    if (prepared.length === 0) {
+      throw new Error(`No rings left to draw for ${code}`);
+    }
+    const pathD = ringsToPath(geometries[i], STATE_DRAW_OPTIONS[code]);
     const svg = outlineSvg(pathD);
     const dest = join(OUT_DIR, `${code}.png`);
     await sharp(Buffer.from(svg)).png().toFile(dest);
@@ -359,8 +476,9 @@ async function main() {
   }
 
   written.sort();
-  if (written.length !== 50) {
-    throw new Error(`Expected 50 state outlines, wrote ${written.length}: ${written.join(',')}`);
+  const expected = onlyCodes ? onlyCodes.size : 50;
+  if (written.length !== expected) {
+    throw new Error(`Expected ${expected} state outlines, wrote ${written.length}: ${written.join(',')}`);
   }
 
   process.stdout.write(`Wrote ${written.length} outlines to ${OUT_DIR}\n`);
