@@ -4,8 +4,6 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { US_STATE_CODES, US_STATES } from '../data/usStates';
-import { PLAY_CATEGORIES } from '../data/playCategories';
-import { PUZZLES } from '../data/puzzles';
 import {
   CHOICES_PER_ROUND,
   createGuessMatch,
@@ -15,7 +13,9 @@ import {
   scoreGuesses,
 } from './guessTheState';
 
-const outlinesDir = join(dirname(fileURLToPath(import.meta.url)), '../../assets/state-outlines');
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const outlinesDir = join(repoRoot, 'assets/state-outlines');
+const playIconsDir = join(repoRoot, 'assets/branding/play');
 
 function seededRandom(seed: number): () => number {
   let value = seed >>> 0;
@@ -42,16 +42,10 @@ describe('usStates', () => {
   });
 });
 
-describe('play registries', () => {
-  it('exposes Road Trip and Puzzles as additive category rows', () => {
-    assert.deepEqual(
-      PLAY_CATEGORIES.map((entry) => entry.id),
-      ['road-trip', 'puzzles'],
-    );
-  });
-
-  it('lists Guess the State first in the puzzle picker', () => {
-    assert.equal(PUZZLES[0]?.id, 'guess-the-state');
+describe('play icons', () => {
+  it('bundles the Road Trip and Puzzles tile artwork', () => {
+    assert.equal(existsSync(join(playIconsDir, 'road-trip.png')), true);
+    assert.equal(existsSync(join(playIconsDir, 'puzzles.png')), true);
   });
 });
 

@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { OnSkyText } from '@/components/brand/OnSkyText';
+import { PlayChoiceTile } from '@/components/brand/PlayChoiceTile';
 import { SceneryScreenFrame } from '@/components/brand/SceneryScreenFrame';
-import { SignPostButton } from '@/components/brand/SignPostButton';
 import { PUZZLES } from '@/data/puzzles';
 import { fonts, spacing } from '@/theme';
 
@@ -14,12 +14,13 @@ export default function PuzzlePickerScreen() {
         Short on-phone rounds for the back seat. Guess the State is first; more puzzles can slot in
         here later.
       </OnSkyText>
-      <View style={styles.signs}>
+      <View style={styles.tiles}>
         {PUZZLES.map((puzzle) => (
-          <SignPostButton
+          <PlayChoiceTile
             key={puzzle.id}
             label={puzzle.label}
             color={puzzle.color}
+            icon={puzzle.icon}
             onPress={() => {
               router.push(puzzle.route);
             }}
@@ -41,7 +42,10 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginBottom: spacing.lg,
   },
-  signs: {
+  tiles: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
     alignItems: 'flex-start',
   },
 });

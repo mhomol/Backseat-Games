@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { OnSkyText } from '@/components/brand/OnSkyText';
+import { PlayChoiceTile } from '@/components/brand/PlayChoiceTile';
 import { SceneryScreenFrame } from '@/components/brand/SceneryScreenFrame';
-import { SignPostButton } from '@/components/brand/SignPostButton';
 import { PLAY_CATEGORIES } from '@/data/playCategories';
 import { fonts, spacing } from '@/theme';
 
@@ -14,12 +14,13 @@ export default function PlayCategoryScreen() {
         Road Trip games use the looking-out-the-window signs. Puzzles stay on this phone — pass it
         around if you want to take turns.
       </OnSkyText>
-      <View style={styles.signs}>
+      <View style={styles.tiles}>
         {PLAY_CATEGORIES.map((category) => (
-          <SignPostButton
+          <PlayChoiceTile
             key={category.id}
             label={category.label}
             color={category.color}
+            icon={category.icon}
             onPress={() => {
               router.push(category.route);
             }}
@@ -41,7 +42,10 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     marginBottom: spacing.lg,
   },
-  signs: {
+  tiles: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
     alignItems: 'flex-start',
   },
 });
