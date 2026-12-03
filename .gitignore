@@ -39,6 +39,9 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# Census shapefile cache for outline generation
+.cache/
+
 # local screenshot drops (keep repo clean)
 assets/marketing/app-store-screenshots/raw/*
 !assets/marketing/app-store-screenshots/raw/.gitkeep

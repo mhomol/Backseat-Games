@@ -71,7 +71,7 @@ export default function HomeScreen() {
         variant="home"
         onPress={(id) => {
           if (id === 'start') {
-            router.push('/host/setup');
+            router.push('/play');
           } else if (id === 'join') {
             if (!isOnlineMultiplayerAvailable()) {
               useSessionStore.setState({ toast: MULTIPLAYER_COMING_SOON_MESSAGE });

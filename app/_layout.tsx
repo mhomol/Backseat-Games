@@ -99,6 +99,9 @@ export default function RootLayout() {
           <Stack screenOptions={stackOptions}>
             <Stack.Screen name="index" options={{ headerShown: false }} />
             <Stack.Screen name="store" options={{ title: 'Store' }} />
+            <Stack.Screen name="play" options={{ title: 'Play' }} />
+            <Stack.Screen name="puzzles/index" options={{ title: 'Puzzles' }} />
+            <Stack.Screen name="puzzles/guess-the-state" options={{ title: 'Guess the State' }} />
             <Stack.Screen name="host/setup" options={{ title: '' }} />
             <Stack.Screen name="join/index" options={{ title: '' }} />
             <Stack.Screen name="lobby/[sessionId]" options={{ title: '' }} />
