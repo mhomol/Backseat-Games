@@ -10,7 +10,16 @@
  *
  * Usage:
  *   node scripts/generate-state-outlines.mjs
+ *   node scripts/generate-state-outlines.mjs --only AK,HI
  *   node scripts/generate-state-outlines.mjs --sheet /tmp/outlines-sheet.png
+ *
+ * Per-state draw options (STATE_DRAW_OPTIONS) clip Alaska west of 172°W and
+ * keep Hawaii to the eight main islands, with a slight dilate on the smallest.
+ *
+ * Projection (d3-geo Albers equal-area conic, not raw lon/lat):
+ *   AK — Alaska Albers (parallels 55°/65°N, central meridian 154°W, origin 50°N)
+ *   HI — Hawaii Albers (parallels 8°/18°N, central meridian 157°W, origin 13°N)
+ *   lower 48 — USA Contiguous Albers (29.5°/45.5°N, 96°W, origin 37.5°N)
  */
 import { Buffer } from 'node:buffer';
 import { createWriteStream } from 'node:fs';
@@ -20,6 +29,7 @@ import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
 import { inflateRawSync } from 'node:zlib';
+import { geoAlbers, geoPath } from 'd3-geo';
 import sharp from 'sharp';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -34,6 +44,42 @@ const PADDING = 0.1;
 const FILL = '#FFF8EE';
 const STROKE = '#4A4F58';
 const STROKE_WIDTH = 10;
+
+/**
+ * Optional clip / simplify / enlarge so a state reads at phone size.
+ * Longitude: west of 172°W is lon < -172; antimeridian islands have lon > 0.
+ *
+ * @typedef {{
+ *   minLon?: number,
+ *   maxLon?: number,
+ *   minLat?: number,
+ *   maxLat?: number,
+ *   dropPositiveLon?: boolean,
+ *   minRingArea?: number,
+ *   dilateRingAreaBelow?: number,
+ *   dilateScale?: number,
+ * }} StateDrawOptions
+ * @type {Record<string, StateDrawOptions>}
+ */
+const STATE_DRAW_OPTIONS = {
+  AK: {
+    // Mainland + panhandle + nearby islands (St. Lawrence, Kodiak, Unalaska).
+    minLon: -172,
+    dropPositiveLon: true,
+    minRingArea: 0.05,
+  },
+  HI: {
+    // Eight main islands only; Northwestern chain is west of Niihau.
+    minLon: -160.5,
+    maxLon: -154.7,
+    minLat: 18.8,
+    maxLat: 22.4,
+    // Kahoolawe, Lanai, Niihau. Molokai is already large enough; dilating it
+    // fuses with Maui at this stroke width.
+    dilateRingAreaBelow: 0.055,
+    dilateScale: 2.2,
+  },
+};
 
 const US_STATE_CODES = new Set([
   'AL',
@@ -185,6 +231,66 @@ function unwrapAntimeridian(rings) {
   return rings.map((ring) => ring.map(([x, y]) => [x > 0 ? x - 360 : x, y]));
 }
 
+function ringArea(ring) {
+  const { minX, minY, maxX, maxY } = boundsOf([ring]);
+  return (maxX - minX) * (maxY - minY);
+}
+
+function ringCentroid(ring) {
+  let sx = 0;
+  let sy = 0;
+  for (const [x, y] of ring) {
+    sx += x;
+    sy += y;
+  }
+  return [sx / ring.length, sy / ring.length];
+}
+
+function dilateRing(ring, scale) {
+  const [cx, cy] = ringCentroid(ring);
+  return ring.map(([x, y]) => [cx + (x - cx) * scale, cy + (y - cy) * scale]);
+}
+
+/** @param {number[][][]} rings @param {StateDrawOptions | undefined} options */
+function applyStateOptions(rings, options) {
+  if (!options) {
+    return rings;
+  }
+  const kept = [];
+  for (const ring of rings) {
+    if (ring.length < 3) {
+      continue;
+    }
+    const [cx, cy] = ringCentroid(ring);
+    if (options.dropPositiveLon && cx > 0) {
+      continue;
+    }
+    if (options.minLon != null && cx < options.minLon) {
+      continue;
+    }
+    if (options.maxLon != null && cx > options.maxLon) {
+      continue;
+    }
+    if (options.minLat != null && cy < options.minLat) {
+      continue;
+    }
+    if (options.maxLat != null && cy > options.maxLat) {
+      continue;
+    }
+    if (options.minRingArea != null && ringArea(ring) < options.minRingArea) {
+      continue;
+    }
+    const next =
+      options.dilateRingAreaBelow != null &&
+      options.dilateScale != null &&
+      ringArea(ring) < options.dilateRingAreaBelow
+        ? dilateRing(ring, options.dilateScale)
+        : ring;
+    kept.push(next);
+  }
+  return kept;
+}
+
 function boundsOf(rings) {
   let minX = Infinity;
   let minY = Infinity;
@@ -201,37 +307,52 @@ function boundsOf(rings) {
   return { minX, minY, maxX, maxY };
 }
 
-function ringsToPath(rings) {
-  const shifted = unwrapAntimeridian(rings);
-  const { minX, minY, maxX, maxY } = boundsOf(shifted);
-  const width = maxX - minX || 1;
-  const height = maxY - minY || 1;
-  const inner = CANVAS * (1 - 2 * PADDING);
-  const scale = inner / Math.max(width, height);
-  const drawW = width * scale;
-  const drawH = height * scale;
-  const ox = (CANVAS - drawW) / 2;
-  const oy = (CANVAS - drawH) / 2;
-
-  const parts = [];
-  for (const ring of shifted) {
-    if (ring.length < 3) {
-      continue;
-    }
-    const [firstX, firstY] = ring[0];
-    const commands = [
-      `M ${(ox + (firstX - minX) * scale).toFixed(2)} ${(oy + (maxY - firstY) * scale).toFixed(2)}`,
-    ];
-    for (let i = 1; i < ring.length; i += 1) {
-      const [x, y] = ring[i];
-      commands.push(
-        `L ${(ox + (x - minX) * scale).toFixed(2)} ${(oy + (maxY - y) * scale).toFixed(2)}`,
-      );
-    }
-    commands.push('Z');
-    parts.push(commands.join(' '));
+function albersForState(code) {
+  if (code === 'AK') {
+    return geoAlbers().rotate([154, 0]).center([0, 50]).parallels([55, 65]);
   }
-  return parts.join(' ');
+  if (code === 'HI') {
+    return geoAlbers().rotate([157, 0]).center([0, 13]).parallels([8, 18]);
+  }
+  return geoAlbers().rotate([96, 0]).center([0, 37.5]).parallels([29.5, 45.5]);
+}
+
+function closeRing(ring) {
+  const [fx, fy] = ring[0];
+  const [lx, ly] = ring[ring.length - 1];
+  if (fx === lx && fy === ly) {
+    return ring;
+  }
+  return [...ring, [fx, fy]];
+}
+
+function ringsToGeojson(rings) {
+  return {
+    type: 'MultiPolygon',
+    coordinates: rings.filter((ring) => ring.length >= 3).map((ring) => [closeRing(ring)]),
+  };
+}
+
+function ringsToPath(code, rings, options) {
+  const shifted = unwrapAntimeridian(applyStateOptions(rings, options));
+  const geojson = ringsToGeojson(shifted);
+  if (geojson.coordinates.length === 0) {
+    throw new Error(`No rings left to draw for ${code}`);
+  }
+  const pad = CANVAS * PADDING;
+  const projection = albersForState(code);
+  projection.fitExtent(
+    [
+      [pad, pad],
+      [CANVAS - pad, CANVAS - pad],
+    ],
+    geojson,
+  );
+  const d = geoPath(projection)(geojson);
+  if (!d) {
+    throw new Error(`Projection produced an empty path for ${code}`);
+  }
+  return d;
 }
 
 function outlineSvg(pathD) {
@@ -320,6 +441,16 @@ async function main() {
     sheetFlag >= 0
       ? process.argv[sheetFlag + 1] ?? join(OUT_DIR, 'contact-sheet.png')
       : null;
+  const onlyFlag = process.argv.indexOf('--only');
+  const onlyCodes =
+    onlyFlag >= 0
+      ? new Set(
+          (process.argv[onlyFlag + 1] ?? '')
+            .split(',')
+            .map((code) => code.trim().toUpperCase())
+            .filter(Boolean),
+        )
+      : null;
 
   await mkdir(CACHE_DIR, { recursive: true });
   await mkdir(OUT_DIR, { recursive: true });
@@ -351,7 +482,14 @@ async function main() {
     if (!US_STATE_CODES.has(code)) {
       continue;
     }
-    const pathD = ringsToPath(geometries[i]);
+    if (onlyCodes && !onlyCodes.has(code)) {
+      continue;
+    }
+    const prepared = applyStateOptions(geometries[i], STATE_DRAW_OPTIONS[code]);
+    if (prepared.length === 0) {
+      throw new Error(`No rings left to draw for ${code}`);
+    }
+    const pathD = ringsToPath(code, geometries[i], STATE_DRAW_OPTIONS[code]);
     const svg = outlineSvg(pathD);
     const dest = join(OUT_DIR, `${code}.png`);
     await sharp(Buffer.from(svg)).png().toFile(dest);
@@ -359,8 +497,9 @@ async function main() {
   }
 
   written.sort();
-  if (written.length !== 50) {
-    throw new Error(`Expected 50 state outlines, wrote ${written.length}: ${written.join(',')}`);
+  const expected = onlyCodes ? onlyCodes.size : 50;
+  if (written.length !== expected) {
+    throw new Error(`Expected ${expected} state outlines, wrote ${written.length}: ${written.join(',')}`);
   }
 
   process.stdout.write(`Wrote ${written.length} outlines to ${OUT_DIR}\n`);
