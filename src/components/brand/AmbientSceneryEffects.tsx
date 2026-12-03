@@ -100,6 +100,100 @@ function isSkyBird(kind: CritterKind): kind is SkyBird {
   );
 }
 
+const PAPER_PLANE_SIZE = { width: 52, height: 33 } as const;
+const PAPER_PLANE_NOSE_MAX_DEG = 15;
+/** Keep the glide in the illustrated sky, well above the ~60.7% sign stack. */
+const PAPER_SKY_MIN = 0.045;
+const PAPER_SKY_MAX = 0.30;
+
+type PaperFlight = {
+  startX: number;
+  endX: number;
+  baseY: number;
+  amp1: number;
+  amp2: number;
+  cycles1: number;
+  cycles2: number;
+  phase1: number;
+  phase2: number;
+  gustT: number;
+  gustAmp: number;
+  gustW: number;
+};
+
+const DEFAULT_PAPER_FLIGHT: PaperFlight = {
+  startX: 400,
+  endX: -80,
+  baseY: 80,
+  amp1: 16,
+  amp2: 8,
+  cycles1: 2.6,
+  cycles2: 4.1,
+  phase1: 0,
+  phase2: 1,
+  gustT: 0.5,
+  gustAmp: 0,
+  gustW: 0.1,
+};
+
+function paperPlanePose(t: number, p: PaperFlight): { x: number; y: number; rotate: number } {
+  'worklet';
+  const twoPi = Math.PI * 2;
+  const wave =
+    p.amp1 * Math.sin(twoPi * p.cycles1 * t + p.phase1) +
+    p.amp2 * Math.sin(twoPi * p.cycles2 * t + p.phase2);
+  const u = (t - p.gustT) / p.gustW;
+  const gust = Math.abs(u) < 1 ? p.gustAmp * 0.5 * (1 + Math.cos(Math.PI * u)) : 0;
+  const y = p.baseY + wave + gust;
+  const dWave =
+    p.amp1 * twoPi * p.cycles1 * Math.cos(twoPi * p.cycles1 * t + p.phase1) +
+    p.amp2 * twoPi * p.cycles2 * Math.cos(twoPi * p.cycles2 * t + p.phase2);
+  const dGust =
+    Math.abs(u) < 1 ? p.gustAmp * 0.5 * (-Math.sin(Math.PI * u)) * (Math.PI / p.gustW) : 0;
+  const dy = dWave + dGust;
+  const dx = p.endX - p.startX;
+  const deg = (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI;
+  const rotate = Math.max(-PAPER_PLANE_NOSE_MAX_DEG, Math.min(PAPER_PLANE_NOSE_MAX_DEG, deg));
+  return { x: p.startX + dx * t, y, rotate };
+}
+
+function pickPaperFlight(width: number, height: number): PaperFlight {
+  const startX = width + 72;
+  const endX = -72;
+  const minY = height * PAPER_SKY_MIN;
+  const maxY = Math.max(minY + 24, height * PAPER_SKY_MAX - PAPER_PLANE_SIZE.height);
+  let amp1 = height * (0.022 + Math.random() * 0.028);
+  let amp2 = height * (0.01 + Math.random() * 0.018);
+  let gustAmp = (Math.random() < 0.5 ? -1 : 1) * height * (0.035 + Math.random() * 0.04);
+  const room = Math.max(16, maxY - minY);
+  const pad = amp1 + amp2 + Math.abs(gustAmp);
+  const maxPad = room * 0.42;
+  if (pad > maxPad) {
+    const scale = maxPad / pad;
+    amp1 *= scale;
+    amp2 *= scale;
+    gustAmp *= scale;
+  }
+  const used = amp1 + amp2 + Math.abs(gustAmp);
+  const lo = minY + used;
+  const hi = Math.max(lo, maxY - used);
+  const baseY = lo + Math.random() * (hi - lo);
+  return {
+    startX,
+    endX,
+    baseY,
+    amp1,
+    amp2,
+    cycles1: 2.15 + Math.random() * 1.7,
+    cycles2: 3.4 + Math.random() * 2.2,
+    phase1: Math.random() * Math.PI * 2,
+    phase2: Math.random() * Math.PI * 2,
+    gustT: 0.3 + Math.random() * 0.4,
+    gustAmp,
+    gustW: 0.07 + Math.random() * 0.07,
+  };
+}
+
 /**
  * Occasional ambient scenery critters. Non-interactive overlay.
  */
@@ -118,6 +212,9 @@ export function AmbientSceneryEffects({
   const translateX = useSharedValue(-120);
   const translateY = useSharedValue(80);
   const opacity = useSharedValue(0);
+  const paperFlightOn = useSharedValue(0);
+  const flightT = useSharedValue(0);
+  const paperFlight = useSharedValue<PaperFlight>(DEFAULT_PAPER_FLIGHT);
 
   useEffect(() => {
     let mounted = true;
@@ -154,13 +251,34 @@ export function AmbientSceneryEffects({
         return;
       }
       clearFlap();
+      paperFlightOn.value = 0;
       setActive(null);
       setGopherWinkOn(false);
       scheduleNext();
     };
 
+    const runPaperPlane = () => {
+      setActive('paperplane');
+      paperFlightOn.value = 1;
+      const flight = pickPaperFlight(width, height);
+      paperFlight.value = flight;
+      flightT.value = 0;
+      opacity.value = 1;
+      const duration = 9000 + Math.floor(Math.random() * 3000);
+      flightT.value = withTiming(1, { duration, easing: Easing.linear }, (finished) => {
+        if (finished) {
+          runOnJS(finish)();
+        }
+      });
+    };
+
     const runSkyFlyer = (kind: SkyFlyer) => {
+      if (kind === 'paperplane') {
+        runPaperPlane();
+        return;
+      }
       setActive(kind);
+      paperFlightOn.value = 0;
       setPlaneFrame(0);
       const skyY = height * (0.06 + Math.random() * 0.2);
       translateX.value = width + 160;
@@ -170,12 +288,12 @@ export function AmbientSceneryEffects({
         flapId = setInterval(() => {
           setPlaneFrame((frame) => (frame === 0 ? 1 : 0));
         }, 200);
-      } else if (kind !== 'balloon' && kind !== 'paperplane') {
+      } else if (kind !== 'balloon') {
         flapId = setInterval(() => {
           setPlaneFrame((frame) => (frame === 0 ? 1 : 0));
         }, 90);
       }
-      const durationBase = kind === 'balloon' ? 11000 : kind === 'paperplane' ? 9000 : 8000;
+      const durationBase = kind === 'balloon' ? 11000 : 8000;
       const duration = durationBase + Math.floor(Math.random() * 3000);
       translateX.value = withTiming(-180, {
         duration,
@@ -193,6 +311,7 @@ export function AmbientSceneryEffects({
 
     const runFlapper = (kind: SkyBird) => {
       setActive(kind);
+      paperFlightOn.value = 0;
       setBirdFrame(0);
       const skyY = height * (0.1 + Math.random() * 0.22);
       const startX = kind === 'turkey' ? -120 : -100;
@@ -220,6 +339,7 @@ export function AmbientSceneryEffects({
 
     const runPeek = (kind: GroundCritter) => {
       setActive(kind);
+      paperFlightOn.value = 0;
       setGopherWinkOn(false);
       translateX.value = width * 0.2 + Math.random() * width * 0.5;
       const hiddenY = 98;
@@ -274,12 +394,38 @@ export function AmbientSceneryEffects({
       }
       clearFlap();
     };
-  }, [reduceMotion, width, height, skyFlyer, skyBird, groundCritter, translateX, translateY, opacity]);
+  }, [
+    reduceMotion,
+    width,
+    height,
+    skyFlyer,
+    skyBird,
+    groundCritter,
+    translateX,
+    translateY,
+    opacity,
+    paperFlightOn,
+    flightT,
+    paperFlight,
+  ]);
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: translateX.value }, { translateY: translateY.value }],
-    opacity: opacity.value,
-  }));
+  const animatedStyle = useAnimatedStyle(() => {
+    if (paperFlightOn.value) {
+      const pose = paperPlanePose(flightT.value, paperFlight.value);
+      return {
+        transform: [
+          { translateX: pose.x },
+          { translateY: pose.y },
+          { rotate: `${pose.rotate}deg` },
+        ],
+        opacity: opacity.value,
+      };
+    }
+    return {
+      transform: [{ translateX: translateX.value }, { translateY: translateY.value }],
+      opacity: opacity.value,
+    };
+  });
 
   if (reduceMotion || !active) {
     return null;
@@ -323,7 +469,7 @@ export function AmbientSceneryEffects({
     );
   } else if (active === 'paperplane') {
     critter = (
-      <Image source={paperPlaneSprite} style={styles.planeBody} resizeMode="contain" />
+      <Image source={paperPlaneSprite} style={styles.paperPlane} resizeMode="contain" />
     );
   } else if (active === 'witch') {
     critter = (
@@ -422,6 +568,10 @@ const styles = StyleSheet.create({
   planeBody: {
     width: 88,
     height: 56,
+  },
+  paperPlane: {
+    width: PAPER_PLANE_SIZE.width,
+    height: PAPER_PLANE_SIZE.height,
   },
   planeProp: {
     position: 'absolute',
