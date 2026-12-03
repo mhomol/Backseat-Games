@@ -15,6 +15,11 @@
  *
  * Per-state draw options (STATE_DRAW_OPTIONS) clip Alaska west of 172°W and
  * keep Hawaii to the eight main islands, with a slight dilate on the smallest.
+ *
+ * Projection (d3-geo Albers equal-area conic, not raw lon/lat):
+ *   AK — Alaska Albers (parallels 55°/65°N, central meridian 154°W, origin 50°N)
+ *   HI — Hawaii Albers (parallels 8°/18°N, central meridian 157°W, origin 13°N)
+ *   lower 48 — USA Contiguous Albers (29.5°/45.5°N, 96°W, origin 37.5°N)
  */
 import { Buffer } from 'node:buffer';
 import { createWriteStream } from 'node:fs';
@@ -24,6 +29,7 @@ import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
 import { inflateRawSync } from 'node:zlib';
+import { geoAlbers, geoPath } from 'd3-geo';
 import sharp from 'sharp';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -301,37 +307,52 @@ function boundsOf(rings) {
   return { minX, minY, maxX, maxY };
 }
 
-function ringsToPath(rings, options) {
-  const shifted = unwrapAntimeridian(applyStateOptions(rings, options));
-  const { minX, minY, maxX, maxY } = boundsOf(shifted);
-  const width = maxX - minX || 1;
-  const height = maxY - minY || 1;
-  const inner = CANVAS * (1 - 2 * PADDING);
-  const scale = inner / Math.max(width, height);
-  const drawW = width * scale;
-  const drawH = height * scale;
-  const ox = (CANVAS - drawW) / 2;
-  const oy = (CANVAS - drawH) / 2;
-
-  const parts = [];
-  for (const ring of shifted) {
-    if (ring.length < 3) {
-      continue;
-    }
-    const [firstX, firstY] = ring[0];
-    const commands = [
-      `M ${(ox + (firstX - minX) * scale).toFixed(2)} ${(oy + (maxY - firstY) * scale).toFixed(2)}`,
-    ];
-    for (let i = 1; i < ring.length; i += 1) {
-      const [x, y] = ring[i];
-      commands.push(
-        `L ${(ox + (x - minX) * scale).toFixed(2)} ${(oy + (maxY - y) * scale).toFixed(2)}`,
-      );
-    }
-    commands.push('Z');
-    parts.push(commands.join(' '));
+function albersForState(code) {
+  if (code === 'AK') {
+    return geoAlbers().rotate([154, 0]).center([0, 50]).parallels([55, 65]);
   }
-  return parts.join(' ');
+  if (code === 'HI') {
+    return geoAlbers().rotate([157, 0]).center([0, 13]).parallels([8, 18]);
+  }
+  return geoAlbers().rotate([96, 0]).center([0, 37.5]).parallels([29.5, 45.5]);
+}
+
+function closeRing(ring) {
+  const [fx, fy] = ring[0];
+  const [lx, ly] = ring[ring.length - 1];
+  if (fx === lx && fy === ly) {
+    return ring;
+  }
+  return [...ring, [fx, fy]];
+}
+
+function ringsToGeojson(rings) {
+  return {
+    type: 'MultiPolygon',
+    coordinates: rings.filter((ring) => ring.length >= 3).map((ring) => [closeRing(ring)]),
+  };
+}
+
+function ringsToPath(code, rings, options) {
+  const shifted = unwrapAntimeridian(applyStateOptions(rings, options));
+  const geojson = ringsToGeojson(shifted);
+  if (geojson.coordinates.length === 0) {
+    throw new Error(`No rings left to draw for ${code}`);
+  }
+  const pad = CANVAS * PADDING;
+  const projection = albersForState(code);
+  projection.fitExtent(
+    [
+      [pad, pad],
+      [CANVAS - pad, CANVAS - pad],
+    ],
+    geojson,
+  );
+  const d = geoPath(projection)(geojson);
+  if (!d) {
+    throw new Error(`Projection produced an empty path for ${code}`);
+  }
+  return d;
 }
 
 function outlineSvg(pathD) {
@@ -468,7 +489,7 @@ async function main() {
     if (prepared.length === 0) {
       throw new Error(`No rings left to draw for ${code}`);
     }
-    const pathD = ringsToPath(geometries[i], STATE_DRAW_OPTIONS[code]);
+    const pathD = ringsToPath(code, geometries[i], STATE_DRAW_OPTIONS[code]);
     const svg = outlineSvg(pathD);
     const dest = join(OUT_DIR, `${code}.png`);
     await sharp(Buffer.from(svg)).png().toFile(dest);
