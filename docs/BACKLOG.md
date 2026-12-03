@@ -56,19 +56,19 @@ Planning only - ideas, not commitments, no dates. Decided by Mike, Nov 29, 2026:
   - Work offline; themeable
 - **Pre-freeze pick (decided Nov 30, 2026): Guess the State** - from idea 3 (Map and state puzzles). Ships in iOS 1.7 with the Barry theme; submit around Dec 18, 2026. Picked because it's offline, the smallest puzzle to build before the freeze, fits the license-plate theme, and can be themed. Locked by Mike, Nov 30, 2026: Guess the State first; more puzzle options may be added in later iterations.
   — Acceptance criteria:
-    — [ ] Show a state outline; pick the right state from a few choices
-    — [ ] Short rounds with a score; works solo and when the phone is passed around
-    — [ ] Fully offline; outline art bundled for all 50 states
-    — [ ] Uses the selected theme's look (Classic, holiday and Barry)
-    — [ ] Opened from the Puzzles picker (Play Game > Puzzles, below)
+    — [x] Show a state outline; pick the right state from a few choices
+    — [x] Short rounds with a score; works solo and when the phone is passed around
+    — [x] Fully offline; outline art bundled for all 50 states
+    — [x] Uses the selected theme's look (Classic, holiday and Barry)
+    — [x] Opened from the Puzzles picker (Play Game > Puzzles, below)
 - **Play Game category screen + Puzzles picker (Mike, Nov 30, 2026)** - part of the 1.7 puzzle work. Home > Play Game opens a new in-between category screen with two options for now: Road Trip games (the existing host flow with the five game signs) and Puzzles. Arcade is a future category. Puzzles opens the puzzle picker, with Guess the State first. Join Game is unchanged and goes straight to Road Trip games.
   — Acceptance criteria:
-    — [ ] Home > Play Game opens the category screen with Road Trip games and Puzzles
-    — [ ] Road Trip games opens the existing host flow (five game signs), unchanged
-    — [ ] Puzzles opens the puzzle picker; Guess the State is the first entry
-    — [ ] Join Game is unchanged and goes straight to Road Trip games (no category screen)
-    — [ ] The category screen and puzzle picker follow the active theme (Classic, Halloween, Thanksgiving, Christmas and Barry)
-    — [ ] Adding a category (e.g. Arcade later) or a puzzle is a new entry, not a new layout
+    — [x] Home > Play Game opens the category screen with Road Trip games and Puzzles
+    — [x] Road Trip games opens the existing host flow (five game signs), unchanged
+    — [x] Puzzles opens the puzzle picker; Guess the State is the first entry
+    — [x] Join Game is unchanged and goes straight to Road Trip games (no category screen)
+    — [x] The category screen and puzzle picker follow the active theme (Classic, holiday and Barry)
+    — [x] Adding a category (e.g. Arcade later) or a puzzle is a new entry, not a new layout
 - Upcoming possibility: **Pass-the-phone party games**
   - Heads-up guessing game, 20 Questions, Would You Rather (overlaps the existing "Would you rather?" idea under Game Improvements)
   - Passengers only, with a "not for the driver" note

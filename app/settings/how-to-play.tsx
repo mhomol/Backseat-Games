@@ -34,6 +34,11 @@ const SECTIONS = [
     body:
       'Pick Easy (9 squares, middle marked) or Hard (unique 5×5). Colors are shuffled for every player and every new game. Tap when you spot that color on a vehicle. Win on a line or blackout, same as Travel Bingo.',
   },
+  {
+    title: 'Puzzles',
+    body:
+      'Start a Game opens Road Trip games or Puzzles. Join a Game still goes straight to a join code. Puzzles stay on this phone — pass it around if you want to take turns. Guess the State shows a state outline; pick from four names. After each guess you see that state’s plate art. Ten rounds make a set. Puzzles are not added to Your record.',
+  },
 ];
 
 export default function HowToPlayScreen() {

@@ -26,7 +26,7 @@ flowchart TB
 
 ## Session lifecycle
 
-1. **Home** — host picks a game type and name, or joiners enter a join code.
+1. **Home** — Start a Game opens the Play category (Road Trip games vs Puzzles). Road Trip games: host picks a game type and name. Joiners still enter a join code from Join a Game. Puzzles stay on this phone with no session.
 2. **Waiting room** — joiners enter display names; host sees roster and taps **Start Game**.
 3. **In-game** — players send actions; host validates via `applyAction()` and broadcasts full state snapshots.
 4. **Finished** — bingo or sign game sets `winnerId` and `phase: 'finished'`; UI shows celebration.
@@ -55,6 +55,8 @@ ASP.NET Core SignalR app in [`server/BackseatGames.Relay/`](../server/BackseatGa
 | SignalR `/game` | `JoinRoom`, `RouteMessage` — dumb JSON router |
 
 Rooms expire after **4 hours** of inactivity. Game logic stays on the host phone.
+
+On-phone puzzles (Guess the State) do **not** use `GameType`, `SessionState`, or the relay. They are a local loop on this device.
 
 ### Host vs joiner
 
@@ -132,6 +134,9 @@ See [`src/types/game.ts`](../src/types/game.ts) for `SessionState`, `GameState`,
 | Route | Screen |
 |-------|--------|
 | `/` | Home |
+| `/play` | Play category (Road Trip games / Puzzles) |
+| `/puzzles` | Puzzle picker |
+| `/puzzles/guess-the-state` | Guess the State (local; no session) |
 | `/host/setup` | Host picks game + name |
 | `/join` | Browse & join sessions |
 | `/lobby/[sessionId]` | Waiting room |
