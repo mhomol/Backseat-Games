@@ -43,9 +43,10 @@ describe('usStates', () => {
 });
 
 describe('play icons', () => {
-  it('bundles the Road Trip and Puzzles tile artwork', () => {
+  it('bundles the Road Trip, Puzzles, and Trivia tile artwork', () => {
     assert.equal(existsSync(join(playIconsDir, 'road-trip.png')), true);
     assert.equal(existsSync(join(playIconsDir, 'puzzles.png')), true);
+    assert.equal(existsSync(join(playIconsDir, 'trivia.png')), true);
   });
 });
 

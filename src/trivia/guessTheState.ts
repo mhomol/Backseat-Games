@@ -1,4 +1,5 @@
 import { US_STATE_BY_CODE, US_STATE_CODES, type UsState } from '../data/usStates';
+import { shuffleInPlace } from '../utils/shuffle';
 
 export const ROUNDS_PER_MATCH = 10;
 export const CHOICES_PER_ROUND = 4;
@@ -89,16 +90,6 @@ export const SIMILAR_SHAPES: Record<string, string[]> = {
   IL: ['IN'],
   IN: ['IL'],
 };
-
-export function shuffleInPlace<T>(items: T[], random: () => number): T[] {
-  for (let i = items.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(random() * (i + 1));
-    const swap = items[i];
-    items[i] = items[j];
-    items[j] = swap;
-  }
-  return items;
-}
 
 function stateFor(code: string): GuessChoice {
   const state = US_STATE_BY_CODE[code];

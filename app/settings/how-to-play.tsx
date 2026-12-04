@@ -37,7 +37,12 @@ const SECTIONS = [
   {
     title: 'Puzzles',
     body:
-      'Start a Game opens Road Trip games or Puzzles. Join a Game still goes straight to a join code. Puzzles stay on this phone — pass it around if you want to take turns. Guess the State shows a state outline; pick from four names. After each guess you see that state’s plate art. Ten rounds make a set. Puzzles are not added to Your record.',
+      'Start a Game opens Road Trip games, Puzzles, or Trivia. Join a Game still goes straight to a join code. Puzzles and Trivia stay on this phone — pass it around if you want to take turns. Fix the Mural cuts a landmark plate into pieces; tap two pieces to swap them. Easy is 12 pieces, Medium 24, Hard 54. Piece the USA puts the lower 48 onto a map: tap a piece, then its outline. Pinch-zoom or tap Northeast for the small states. A timer starts on the first tap and stops when you finish; the time is not saved. Puzzles are not added to Your record.',
+  },
+  {
+    title: 'Trivia',
+    body:
+      'Guess the State shows a US state outline; pick from four names. State Capitals shows an outline and four city names — the state name stays hidden until you answer. After each guess you see that state’s plate art. Ten rounds make a set. Trivia stays on this phone and is not added to Your record.',
   },
 ];
 
