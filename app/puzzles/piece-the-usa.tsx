@@ -6,6 +6,7 @@ import Animated from 'react-native-reanimated';
 import { OnSkyText } from '@/components/brand/OnSkyText';
 import { SceneryScreenFrame } from '@/components/brand/SceneryScreenFrame';
 import { DraggablePuzzlePiece } from '@/components/puzzles/DraggablePuzzlePiece';
+import { PinchZoomHint } from '@/components/puzzles/PinchZoomHint';
 import { PuzzleWinCard } from '@/components/puzzles/PuzzleWinCard';
 import { UsaMapPiece } from '@/components/puzzles/UsaMapPiece';
 import { usaContiguousBoard, usaPieceImageByCode } from '@/data/usaContiguousImages';
@@ -137,6 +138,7 @@ export default function PieceTheUsaScreen() {
           <Text style={styles.zoomLabel}>Northeast</Text>
         </Pressable>
       </View>
+      <PinchZoomHint visible={!solved} />
       <View
         style={styles.viewport}
         onLayout={(event) => {
