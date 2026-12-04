@@ -7,6 +7,7 @@ import { ContentCapsule } from '@/components/brand/ContentCapsule';
 import { OnSkyText } from '@/components/brand/OnSkyText';
 import { SceneryScreenFrame } from '@/components/brand/SceneryScreenFrame';
 import { DraggablePuzzlePiece } from '@/components/puzzles/DraggablePuzzlePiece';
+import { PinchZoomHint } from '@/components/puzzles/PinchZoomHint';
 import { PuzzleWinCard } from '@/components/puzzles/PuzzleWinCard';
 import { FixTheMuralDifficultySheet } from '@/components/FixTheMuralDifficultySheet';
 import { plateByCode } from '@/data';
@@ -160,6 +161,7 @@ export default function FixTheMuralScreen() {
           />
         </View>
       ) : null}
+      <PinchZoomHint visible={Boolean(puzzle) && !solved} />
       {puzzle && plateImage ? (
         <View
           style={styles.playground}
