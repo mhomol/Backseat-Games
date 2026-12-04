@@ -31,6 +31,117 @@ export function screenPtToBoard(pt: number, scale: number): number {
   return pt / safe;
 }
 
+export function viewPointToWorld(
+  viewX: number,
+  viewY: number,
+  worldWidth: number,
+  worldHeight: number,
+  scale: number,
+  translateX: number,
+  translateY: number,
+): Point {
+  const zoom = scale > 0.001 ? scale : 1;
+  const centerX = worldWidth / 2;
+  const centerY = worldHeight / 2;
+  return {
+    x: (viewX - translateX - centerX) / zoom + centerX,
+    y: (viewY - translateY - centerY) / zoom + centerY,
+  };
+}
+
+export function visibleWorldRect(args: {
+  viewWidth: number;
+  viewHeight: number;
+  worldWidth: number;
+  worldHeight: number;
+  scale: number;
+  translateX: number;
+  translateY: number;
+  inset?: number;
+}): { x: number; y: number; width: number; height: number } {
+  const inset = args.inset ?? 0.08;
+  const a = viewPointToWorld(
+    0,
+    0,
+    args.worldWidth,
+    args.worldHeight,
+    args.scale,
+    args.translateX,
+    args.translateY,
+  );
+  const b = viewPointToWorld(
+    args.viewWidth,
+    args.viewHeight,
+    args.worldWidth,
+    args.worldHeight,
+    args.scale,
+    args.translateX,
+    args.translateY,
+  );
+  const left = Math.min(a.x, b.x);
+  const top = Math.min(a.y, b.y);
+  const right = Math.max(a.x, b.x);
+  const bottom = Math.max(a.y, b.y);
+  const padX = (right - left) * inset;
+  const padY = (bottom - top) * inset;
+  const x0 = Math.max(0, left + padX);
+  const y0 = Math.max(0, top + padY);
+  const x1 = Math.min(args.worldWidth, right - padX);
+  const y1 = Math.min(args.worldHeight, bottom - padY);
+  return {
+    x: x0,
+    y: y0,
+    width: Math.max(40, x1 - x0),
+    height: Math.max(40, y1 - y0),
+  };
+}
+
+export function scatterInRect(
+  box: Size,
+  area: { x: number; y: number; width: number; height: number },
+  home: Point,
+  minHomeDistance: number,
+  random: () => number,
+): Point {
+  const local = scatterPosition(
+    box,
+    { width: area.width, height: area.height },
+    { x: home.x - area.x, y: home.y - area.y },
+    minHomeDistance,
+    random,
+  );
+  return { x: local.x + area.x, y: local.y + area.y };
+}
+
+export function gatherLooseStarts(
+  pieces: Array<{
+    id: string;
+    width: number;
+    height: number;
+    homeX: number;
+    homeY: number;
+    locked: boolean;
+  }>,
+  view: { x: number; y: number; width: number; height: number },
+  minHomeDistance: number,
+  random: () => number,
+): Record<string, Point> {
+  const next: Record<string, Point> = {};
+  for (const piece of pieces) {
+    if (piece.locked) {
+      continue;
+    }
+    next[piece.id] = scatterInRect(
+      { width: piece.width, height: piece.height },
+      view,
+      { x: piece.homeX, y: piece.homeY },
+      minHomeDistance,
+      random,
+    );
+  }
+  return next;
+}
+
 export function scatterPosition(
   box: Size,
   playground: Size,

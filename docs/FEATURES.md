@@ -232,10 +232,10 @@ An on-phone puzzle. It does not use join codes, sessions, or Play online.
 1. Pick **Easy** (12 pieces), **Medium** (24), or **Hard** (54).
 2. A random US or Canadian plate landmark is cut into rectangles and scattered.
 3. A small picture of the finished mural stays on screen so you can match pieces. The board itself is an empty cream rectangle (no ghost of the mural).
-4. Drag each piece onto the board. When it is close enough to the right spot it snaps in and stays put. A **Pinch to zoom in or out** hint sits above the board. Pinch-zoom and two-finger pan if the pile is tight.
+4. Drag each piece onto the board. When it is close enough to the right spot it snaps in and stays put. A **Pinch to zoom. Use two fingers to move around.** hint sits above the board. **Gather pieces** brings loose pieces into the area you’re looking at.
 5. When the mural is together, a celebration card pops up in the middle with **You fixed the mural!**, the state or province name, and **Finished in** your time. **Play again** or **Back**.
 
-A timer starts on your first drag and stops when the mural is together. Your time is shown on the card. It is not saved.
+A timer starts on your first drag and stops when the mural is together. Your time is shown on the card. It is not saved. The header **Back** button leaves the puzzle; swiping from the left edge does not. Leaving does not ask to save.
 
 Puzzles follow the active theme's waiting scenery. They are not added to Your record.
 
@@ -255,8 +255,8 @@ An on-phone puzzle. It does not use join codes, sessions, or Play online. Alaska
 
 1. The board is a lower-48 country silhouette with an outer border only — no state outlines. Pieces start in a jumbled pile on the map.
 2. Drag a state onto its place. Loose pieces stay green. When a piece is close enough it snaps in, changes to a map color (neighbors don’t share a color), and cannot be moved again. A miss stays where you dropped it.
-3. One finger drags a piece. Two fingers pinch-zoom and pan. A **Pinch to zoom in or out** hint sits above the map. **Northeast** zooms into the small states; **Whole map** zooms out. Tiny states stay true map size — zoom in to grab them.
-4. A timer starts on your first drag and stops when every state is placed. A celebration card pops up in the middle with **You pieced together the USA!** and **Finished in** your time. **Play again** or **Back**. The time is not saved.
+3. One finger drags a piece. Two fingers pinch-zoom and pan. A **Pinch to zoom. Use two fingers to move around.** hint sits above the map. **Northeast** zooms into the small states; **Whole map** zooms out; **Gather pieces** brings loose pieces into view. Tiny states stay true map size — zoom in to grab them.
+4. A timer starts on your first drag and stops when every state is placed. A celebration card pops up in the middle with **You pieced together the USA!** and **Finished in** your time. **Play again** or **Back**. The time is not saved. The header **Back** button leaves the puzzle; swiping from the left edge does not. Leaving does not ask to save.
 
 ---
 

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { ContentCapsule } from '@/components/brand/ContentCapsule';
@@ -26,16 +26,19 @@ import {
 } from '@/puzzles/fixTheMural';
 import {
   bringToFront,
+  gatherLooseStarts,
   MURAL_SNAP_PT,
   scatterPosition,
+  visibleWorldRect,
   zIndicesSmallOnTop,
 } from '@/puzzles/dragLock';
+import { GATHER_PIECES_LABEL } from '@/puzzles/pinchZoomHint';
 import {
   muralWinAnnouncement,
   muralWinHeadline,
   puzzleWinTimeLine,
 } from '@/puzzles/puzzleWinCopy';
-import { playClaimFeedback } from '@/services/feedback';
+import { playClaimFeedback, playTapFeedback } from '@/services/feedback';
 import { borders, colors, fonts, radii, spacing } from '@/theme';
 
 type MuralPieceLayout = {
@@ -53,6 +56,7 @@ export default function FixTheMuralScreen() {
   const [boardWidth, setBoardWidth] = useState(0);
   const [playgroundHeight, setPlaygroundHeight] = useState(0);
   const [scatterSeed, setScatterSeed] = useState(1);
+  const [gatherStarts, setGatherStarts] = useState<Record<string, { x: number; y: number }>>({});
   const [zIndices, setZIndices] = useState<number[]>([]);
   const timer = useElapsedTimer();
   const camera = usePuzzleCamera();
@@ -97,8 +101,14 @@ export default function FixTheMuralScreen() {
       );
       pieces.push({ home, startX: start.x, startY: start.y, homeX, homeY });
     }
-    return pieces;
-  }, [boardWidth, cellMetrics, playgroundHeight, puzzle, scatterSeed]);
+    return pieces.map((layout) => {
+      const gathered = gatherStarts[String(layout.home)];
+      if (!gathered) {
+        return layout;
+      }
+      return { ...layout, startX: gathered.x, startY: gathered.y };
+    });
+  }, [boardWidth, cellMetrics, gatherStarts, playgroundHeight, puzzle, scatterSeed]);
 
   const startPuzzle = (nextDifficulty: MuralDifficulty) => {
     timer.reset();
@@ -107,6 +117,7 @@ export default function FixTheMuralScreen() {
     setPuzzle(next);
     setLocked(new Set());
     setScatterSeed((current) => current + 1);
+    setGatherStarts({});
     const count = muralPieceCount({ cols: next.cols, rows: next.rows });
     setZIndices(zIndicesSmallOnTop(Array.from({ length: count }, () => 1)));
     setSheetOpen(false);
@@ -123,6 +134,43 @@ export default function FixTheMuralScreen() {
       timer.stop();
     }
     void playClaimFeedback();
+  };
+
+  const gatherPieces = () => {
+    if (!puzzle || !cellMetrics || solved || boardWidth <= 0 || playgroundHeight <= 0) {
+      return;
+    }
+    const worldHeight = Math.max(playgroundHeight, cellMetrics.boardHeight);
+    const view = visibleWorldRect({
+      viewWidth: boardWidth,
+      viewHeight: playgroundHeight,
+      worldWidth: boardWidth,
+      worldHeight,
+      scale: camera.scale.value,
+      translateX: camera.translateX.value,
+      translateY: camera.translateY.value,
+    });
+    let seed = (Date.now() >>> 0) || 1;
+    const random = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    setGatherStarts(
+      gatherLooseStarts(
+        layouts.map((layout) => ({
+          id: String(layout.home),
+          width: cellMetrics.cellWidth,
+          height: cellMetrics.cellHeight,
+          homeX: layout.homeX,
+          homeY: layout.homeY,
+          locked: locked.has(layout.home),
+        })),
+        view,
+        MURAL_SNAP_PT * 1.5,
+        random,
+      ),
+    );
+    void playTapFeedback();
   };
 
   const pickUp = (index: number) => {
@@ -162,6 +210,18 @@ export default function FixTheMuralScreen() {
         </View>
       ) : null}
       <PinchZoomHint visible={Boolean(puzzle) && !solved} />
+      {puzzle && !solved ? (
+        <View style={styles.zoomRow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Move loose pieces into view"
+            onPress={gatherPieces}
+            style={styles.zoomChip}
+          >
+            <Text style={styles.zoomLabel}>{GATHER_PIECES_LABEL}</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {puzzle && plateImage ? (
         <View
           style={styles.playground}
@@ -315,6 +375,25 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     borderWidth: borders.thick,
     borderColor: colors.roadGrayLight,
+  },
+  zoomRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  zoomChip: {
+    backgroundColor: colors.cream,
+    borderWidth: borders.thick,
+    borderColor: colors.roadGrayLight,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  zoomLabel: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 14,
+    color: colors.roadGray,
   },
   playground: {
     width: '100%',
