@@ -3,11 +3,11 @@ import { useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import { BigButton } from '@/components/BigButton';
-import { ContentCapsule } from '@/components/brand/ContentCapsule';
 import { OnSkyText } from '@/components/brand/OnSkyText';
 import { SceneryScreenFrame } from '@/components/brand/SceneryScreenFrame';
 import { DraggablePuzzlePiece } from '@/components/puzzles/DraggablePuzzlePiece';
+import { PuzzleWinCard } from '@/components/puzzles/PuzzleWinCard';
+import { UsaMapPiece } from '@/components/puzzles/UsaMapPiece';
 import { usaContiguousBoard, usaPieceImageByCode } from '@/data/usaContiguousImages';
 import { USA_CONTIGUOUS_SLOTS, USA_MAP_HEIGHT, USA_MAP_WIDTH } from '@/data/usaContiguousMap';
 import { useElapsedTimer } from '@/hooks/useElapsedTimer';
@@ -24,7 +24,8 @@ import {
   USA_SNAP_PT,
   zIndicesSmallOnTop,
 } from '@/puzzles/dragLock';
-import { playClaimFeedback, playWinFeedback } from '@/services/feedback';
+import { puzzleWinTimeLine, usaWinAnnouncement, usaWinHeadline } from '@/puzzles/puzzleWinCopy';
+import { playClaimFeedback } from '@/services/feedback';
 import { borders, colors, fonts, radii, spacing } from '@/theme';
 
 type PieceLayout = {
@@ -109,10 +110,8 @@ export default function PieceTheUsaScreen() {
     setPlaced(next);
     if (isMapSolved(next)) {
       timer.stop();
-      void playWinFeedback();
-    } else {
-      void playClaimFeedback();
     }
+    void playClaimFeedback();
   };
 
   const pickUp = (index: number) => {
@@ -164,20 +163,24 @@ export default function PieceTheUsaScreen() {
                 }
                 const sized = slotLayout(slot, boardWidth, boardHeight);
                 return (
-                  <Image
+                  <View
                     key={slot.code}
-                    source={piece}
-                    resizeMode="stretch"
-                    accessibilityIgnoresInvertColors
+                    pointerEvents="none"
                     style={{
                       position: 'absolute',
                       left: sized.homeX,
                       top: sized.homeY,
-                      width: sized.width,
-                      height: sized.height,
                       zIndex: 0,
                     }}
-                  />
+                  >
+                    <UsaMapPiece
+                      code={slot.code}
+                      source={piece}
+                      width={sized.width}
+                      height={sized.height}
+                      locked
+                    />
+                  </View>
                 );
               })}
               {layouts.map((layout, index) => {
@@ -205,12 +208,12 @@ export default function PieceTheUsaScreen() {
                       lockPiece(layout.code);
                     }}
                   >
-                    <Image
+                    <UsaMapPiece
+                      code={layout.code}
                       source={piece}
-                      resizeMode="stretch"
-                      accessibilityIgnoresInvertColors
-                      accessibilityLabel="Map piece"
-                      style={{ width: layout.width, height: layout.height }}
+                      width={layout.width}
+                      height={layout.height}
+                      locked={false}
                     />
                   </DraggablePuzzlePiece>
                 );
@@ -219,22 +222,16 @@ export default function PieceTheUsaScreen() {
           </GestureDetector>
         ) : null}
       </View>
-      {solved ? (
-        <ContentCapsule style={styles.doneCard}>
-          <Text style={styles.doneTitle}>You pieced the USA!</Text>
-          <Text style={styles.doneBody}>
-            You finished in {timer.label}. Pass the phone and try for a faster map.
-          </Text>
-          <BigButton label="Play again" onPress={restart} variant="accent" />
-          <BigButton
-            label="Back to puzzles"
-            onPress={() => {
-              router.back();
-            }}
-            variant="secondary"
-          />
-        </ContentCapsule>
-      ) : null}
+      <PuzzleWinCard
+        visible={solved}
+        headline={usaWinHeadline()}
+        timeLine={puzzleWinTimeLine(timer.label)}
+        announcement={usaWinAnnouncement(timer.label)}
+        onPlayAgain={restart}
+        onBack={() => {
+          router.back();
+        }}
+      />
     </SceneryScreenFrame>
   );
 }
@@ -270,21 +267,5 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderRadius: radii.md,
     marginBottom: spacing.sm,
-  },
-  doneCard: {
-    gap: spacing.md,
-  },
-  doneTitle: {
-    fontFamily: fonts.displayBold,
-    fontSize: 24,
-    color: colors.roadGray,
-    textAlign: 'center',
-  },
-  doneBody: {
-    fontFamily: fonts.body,
-    fontSize: 16,
-    color: colors.roadGray,
-    textAlign: 'center',
-    lineHeight: 22,
   },
 });

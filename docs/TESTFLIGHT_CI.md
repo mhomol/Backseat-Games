@@ -197,7 +197,7 @@ Host unlock IAP is enforced in **TestFlight and App Store builds only** (`__DEV_
 ### Sandbox test flow
 
 1. Fresh install from TestFlight (or delete app and reinstall).
-2. Tap **Start a Game** → Play category (Road Trip games / Puzzles / Trivia). Road Trip games → host setup (no paywall yet). Leave **Play online** off → confirm Solo Mode starts without purchase. Trivia → Guess the State and State Capitals play on this phone. Puzzles → Fix the Mural and Piece the USA play on this phone (drag pieces onto the board until they lock; timers start on the first drag).
+2. Tap **Start a Game** → Play category (Road Trip games / Puzzles / Trivia). Road Trip games → host setup (no paywall yet). Leave **Play online** off → confirm Solo Mode starts without purchase. Trivia → Guess the State and State Capitals play on this phone. Puzzles → Fix the Mural and Piece the USA play on this phone (drag pieces onto the board until they lock; a centered win card shows the time — and the mural’s state or province name — then Play again or Back).
 3. Turn **Play online** on → paywall appears.
 4. Tap **Unlock for $0.99** → sign in with sandbox Apple ID when iOS prompts.
 5. Confirm purchase completes → Play online stays on; host a session and confirm join codes work.
