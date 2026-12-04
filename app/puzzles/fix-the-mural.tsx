@@ -3,11 +3,11 @@ import { useMemo, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import { BigButton } from '@/components/BigButton';
 import { ContentCapsule } from '@/components/brand/ContentCapsule';
 import { OnSkyText } from '@/components/brand/OnSkyText';
 import { SceneryScreenFrame } from '@/components/brand/SceneryScreenFrame';
 import { DraggablePuzzlePiece } from '@/components/puzzles/DraggablePuzzlePiece';
+import { PuzzleWinCard } from '@/components/puzzles/PuzzleWinCard';
 import { FixTheMuralDifficultySheet } from '@/components/FixTheMuralDifficultySheet';
 import { plateByCode } from '@/data';
 import { plateImageByCode } from '@/data/plateImages';
@@ -29,7 +29,12 @@ import {
   scatterPosition,
   zIndicesSmallOnTop,
 } from '@/puzzles/dragLock';
-import { playClaimFeedback, playWinFeedback } from '@/services/feedback';
+import {
+  muralWinAnnouncement,
+  muralWinHeadline,
+  puzzleWinTimeLine,
+} from '@/puzzles/puzzleWinCopy';
+import { playClaimFeedback } from '@/services/feedback';
 import { borders, colors, fonts, radii, spacing } from '@/theme';
 
 type MuralPieceLayout = {
@@ -115,10 +120,8 @@ export default function FixTheMuralScreen() {
     setLocked(next);
     if (next.size >= muralPieceCount({ cols: puzzle.cols, rows: puzzle.rows })) {
       timer.stop();
-      void playWinFeedback();
-    } else {
-      void playClaimFeedback();
     }
+    void playClaimFeedback();
   };
 
   const pickUp = (index: number) => {
@@ -272,28 +275,19 @@ export default function FixTheMuralScreen() {
           <Text style={styles.waitingText}>Pick Easy, Medium, or Hard to scramble a mural.</Text>
         </ContentCapsule>
       )}
-      {solved && plate ? (
-        <ContentCapsule style={styles.doneCard}>
-          <Text style={styles.doneTitle}>{plate.name}</Text>
-          <Text style={styles.doneBody}>
-            You finished in {timer.label}. Pass the phone and fix another mural.
-          </Text>
-          <BigButton
-            label="Play again"
-            onPress={() => {
-              setSheetOpen(true);
-            }}
-            variant="accent"
-          />
-          <BigButton
-            label="Back to puzzles"
-            onPress={() => {
-              router.back();
-            }}
-            variant="secondary"
-          />
-        </ContentCapsule>
-      ) : null}
+      <PuzzleWinCard
+        visible={solved && !sheetOpen}
+        headline={muralWinHeadline()}
+        placeName={plate?.name}
+        timeLine={puzzleWinTimeLine(timer.label)}
+        announcement={muralWinAnnouncement(plate?.name ?? 'the mural', timer.label)}
+        onPlayAgain={() => {
+          setSheetOpen(true);
+        }}
+        onBack={() => {
+          router.back();
+        }}
+      />
       <FixTheMuralDifficultySheet
         visible={sheetOpen}
         onPick={startPuzzle}
@@ -341,21 +335,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.roadGray,
     textAlign: 'center',
-  },
-  doneCard: {
-    gap: spacing.md,
-  },
-  doneTitle: {
-    fontFamily: fonts.displayBold,
-    fontSize: 24,
-    color: colors.roadGray,
-    textAlign: 'center',
-  },
-  doneBody: {
-    fontFamily: fonts.body,
-    fontSize: 16,
-    color: colors.roadGray,
-    textAlign: 'center',
-    lineHeight: 22,
   },
 });

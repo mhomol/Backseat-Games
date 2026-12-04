@@ -37,7 +37,7 @@ const SECTIONS = [
   {
     title: 'Puzzles',
     body:
-      'Start a Game opens Road Trip games, Puzzles, or Trivia. Join a Game still goes straight to a join code. Puzzles and Trivia stay on this phone — pass it around if you want to take turns. Fix the Mural cuts a landmark plate into pieces and scatters them; drag each rectangle onto the empty board until it snaps in. Easy is 12 pieces, Medium 24, Hard 54. Piece the USA scatters the lower 48 over a country silhouette (no state outlines). Drag a state onto its spot until it locks. Pinch-zoom or tap Northeast for the small states; Whole map zooms out. A timer starts on the first drag and stops when you finish; the time is not saved. Puzzles are not added to Your record.',
+      'Start a Game opens Road Trip games, Puzzles, or Trivia. Join a Game still goes straight to a join code. Puzzles and Trivia stay on this phone — pass it around if you want to take turns. Fix the Mural cuts a landmark plate into pieces and scatters them; drag each rectangle onto the empty board until it snaps in. Easy is 12 pieces, Medium 24, Hard 54. When you finish, a card in the middle cheers You fixed the mural, names the state or province, and shows your time. Piece the USA scatters the lower 48 over a country silhouette (no state outlines). Drag a state onto its spot until it locks. Pinch-zoom or tap Northeast for the small states; Whole map zooms out. Finishing pops a You pieced together the USA card with your time. Play again or Back. A timer starts on the first drag and stops when you finish; the time is not saved. Puzzles are not added to Your record.',
   },
   {
     title: 'Trivia',
