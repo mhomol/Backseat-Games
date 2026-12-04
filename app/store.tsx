@@ -1,5 +1,6 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { MeetBarryBooksLink } from '@/components/brand/MeetBarryBooksLink';
 import { OnSkyText } from '@/components/brand/OnSkyText';
 import { SceneryScrollShell } from '@/components/brand/SceneryScrollShell';
 import { BigButton } from '@/components/BigButton';
@@ -87,6 +88,7 @@ export default function StoreScreen() {
             <Image source={preview.heroes.home.source} style={styles.preview} resizeMode="cover" />
             <Text style={styles.name}>{pack.name}</Text>
             <Text style={styles.blurb}>{storeBlurbForPaidTheme(themeId)}</Text>
+            {themeId === 'barry' ? <MeetBarryBooksLink /> : null}
             {owned ? (
               <BigButton
                 label={inUse ? 'In use' : 'Use this theme'}

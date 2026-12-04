@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { BrandLockIcon } from '@/components/brand/BrandLockIcon';
+import { MeetBarryBooksLink } from '@/components/brand/MeetBarryBooksLink';
 import { SettingsSection } from '@/components/settings/SettingsSection';
 import { SettingsLinkRow } from '@/components/settings/SettingsLinkRow';
 import { themePacks } from '@/data/themes';
@@ -29,40 +30,42 @@ export function ThemePickerSection({
         const owned = ownsTheme(themeId);
         const selected = selectedThemeId === themeId && owned;
         return (
-          <Pressable
-            key={themeId}
-            onPress={() => {
-              if (owned) {
-                onSelect(themeId);
-                return;
+          <View key={themeId}>
+            <Pressable
+              onPress={() => {
+                if (owned) {
+                  onSelect(themeId);
+                  return;
+                }
+                router.push('/store');
+              }}
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityState={{ selected, disabled: false }}
+              accessibilityLabel={
+                owned ? `${pack.name} theme${selected ? ', selected' : ''}` : `${pack.name} theme, locked. Open Store`
               }
-              router.push('/store');
-            }}
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityState={{ selected, disabled: false }}
-            accessibilityLabel={
-              owned ? `${pack.name} theme${selected ? ', selected' : ''}` : `${pack.name} theme, locked. Open Store`
-            }
-          >
-            <View style={styles.copy}>
-              <Text style={styles.label}>{pack.name}</Text>
-              <Text style={styles.description}>
-                {owned
-                  ? selected
-                    ? 'In use on this phone'
-                    : 'Tap to apply'
-                  : 'Locked — get it in the Store'}
-              </Text>
-            </View>
-            {owned ? (
-              <Text style={styles.mark}>{selected ? '●' : '○'}</Text>
-            ) : (
-              <View style={styles.lock}>
-                <BrandLockIcon />
+            >
+              <View style={styles.copy}>
+                <Text style={styles.label}>{pack.name}</Text>
+                <Text style={styles.description}>
+                  {owned
+                    ? selected
+                      ? 'In use on this phone'
+                      : 'Tap to apply'
+                    : 'Locked — get it in the Store'}
+                </Text>
               </View>
-            )}
-          </Pressable>
+              {owned ? (
+                <Text style={styles.mark}>{selected ? '●' : '○'}</Text>
+              ) : (
+                <View style={styles.lock}>
+                  <BrandLockIcon />
+                </View>
+              )}
+            </Pressable>
+            {themeId === 'barry' && owned ? <MeetBarryBooksLink /> : null}
+          </View>
         );
       })}
       <SettingsLinkRow
