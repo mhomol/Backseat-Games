@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -39,6 +39,11 @@ export function DraggablePuzzlePiece({
   const y = useSharedValue(startY);
   const dragStartX = useSharedValue(startX);
   const dragStartY = useSharedValue(startY);
+
+  useEffect(() => {
+    x.value = withTiming(startX, { duration: 280 });
+    y.value = withTiming(startY, { duration: 280 });
+  }, [startX, startY, x, y]);
 
   const pan = Gesture.Pan()
     .maxPointers(1)

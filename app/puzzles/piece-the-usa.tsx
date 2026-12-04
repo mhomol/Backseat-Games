@@ -21,12 +21,15 @@ import {
 } from '@/puzzles/pieceTheUsa';
 import {
   bringToFront,
+  gatherLooseStarts,
   scatterPosition,
   USA_SNAP_PT,
+  visibleWorldRect,
   zIndicesSmallOnTop,
 } from '@/puzzles/dragLock';
+import { GATHER_PIECES_LABEL } from '@/puzzles/pinchZoomHint';
 import { puzzleWinTimeLine, usaWinAnnouncement, usaWinHeadline } from '@/puzzles/puzzleWinCopy';
-import { playClaimFeedback } from '@/services/feedback';
+import { playClaimFeedback, playTapFeedback } from '@/services/feedback';
 import { borders, colors, fonts, radii, spacing } from '@/theme';
 
 type PieceLayout = {
@@ -67,6 +70,8 @@ export default function PieceTheUsaScreen() {
   const [placed, setPlaced] = useState<Set<string>>(() => new Set());
   const [boardWidth, setBoardWidth] = useState(0);
   const [scatterSeed, setScatterSeed] = useState(1);
+  const [gatherStarts, setGatherStarts] = useState<Record<string, { x: number; y: number }>>({});
+  const [viewHeight, setViewHeight] = useState(0);
   const [zIndices, setZIndices] = useState<number[]>([]);
   const timer = useElapsedTimer();
   const camera = usePuzzleCamera();
@@ -82,8 +87,14 @@ export default function PieceTheUsaScreen() {
       seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
       return seed / 0x100000000;
     };
-    return scatterLayouts(boardWidth, boardHeight, random);
-  }, [boardWidth, boardHeight, scatterSeed]);
+    return scatterLayouts(boardWidth, boardHeight, random).map((layout) => {
+      const gathered = gatherStarts[layout.code];
+      if (!gathered) {
+        return layout;
+      }
+      return { ...layout, startX: gathered.x, startY: gathered.y };
+    });
+  }, [boardWidth, boardHeight, gatherStarts, scatterSeed]);
 
   const areaList = useMemo(() => USA_CONTIGUOUS_SLOTS.map((slot) => slot.area), []);
 
@@ -91,8 +102,46 @@ export default function PieceTheUsaScreen() {
     timer.reset();
     setPlaced(new Set());
     setScatterSeed((current) => current + 1);
+    setGatherStarts({});
     setZIndices(zIndicesSmallOnTop(areaList));
     camera.resetZoom();
+  };
+
+  const gatherPieces = () => {
+    if (solved || boardWidth <= 0 || boardHeight <= 0) {
+      return;
+    }
+    const viewH = viewHeight > 0 ? viewHeight : boardHeight;
+    const view = visibleWorldRect({
+      viewWidth: boardWidth,
+      viewHeight: viewH,
+      worldWidth: boardWidth,
+      worldHeight: boardHeight,
+      scale: camera.scale.value,
+      translateX: camera.translateX.value,
+      translateY: camera.translateY.value,
+    });
+    let seed = (Date.now() >>> 0) || 1;
+    const random = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    setGatherStarts(
+      gatherLooseStarts(
+        layouts.map((layout) => ({
+          id: layout.code,
+          width: layout.width,
+          height: layout.height,
+          homeX: layout.homeX,
+          homeY: layout.homeY,
+          locked: placed.has(layout.code),
+        })),
+        view,
+        USA_SNAP_PT * 1.5,
+        random,
+      ),
+    );
+    void playTapFeedback();
   };
 
   const zoomNortheast = () => {
@@ -137,15 +186,28 @@ export default function PieceTheUsaScreen() {
         <Pressable accessibilityRole="button" onPress={zoomNortheast} style={styles.zoomChip}>
           <Text style={styles.zoomLabel}>Northeast</Text>
         </Pressable>
+        {solved ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Move loose pieces into view"
+            onPress={gatherPieces}
+            style={styles.zoomChip}
+          >
+            <Text style={styles.zoomLabel}>{GATHER_PIECES_LABEL}</Text>
+          </Pressable>
+        )}
       </View>
       <PinchZoomHint visible={!solved} />
       <View
         style={styles.viewport}
         onLayout={(event) => {
-          const width = event.nativeEvent.layout.width;
+          const { width, height } = event.nativeEvent.layout;
           if (width > 0 && Math.abs(width - boardWidth) > 0.5) {
             setBoardWidth(width);
             setZIndices(zIndicesSmallOnTop(areaList));
+          }
+          if (height > 0 && Math.abs(height - viewHeight) > 0.5) {
+            setViewHeight(height);
           }
         }}
       >
@@ -246,6 +308,7 @@ const styles = StyleSheet.create({
   },
   zoomRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
     marginBottom: spacing.sm,
   },

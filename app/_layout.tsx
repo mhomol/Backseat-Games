@@ -101,8 +101,14 @@ export default function RootLayout() {
             <Stack.Screen name="store" options={{ title: 'Store' }} />
             <Stack.Screen name="play" options={{ title: 'Play' }} />
             <Stack.Screen name="puzzles/index" options={{ title: 'Puzzles' }} />
-            <Stack.Screen name="puzzles/fix-the-mural" options={{ title: 'Fix the Mural' }} />
-            <Stack.Screen name="puzzles/piece-the-usa" options={{ title: 'Piece the USA' }} />
+            <Stack.Screen
+              name="puzzles/fix-the-mural"
+              options={{ title: 'Fix the Mural', gestureEnabled: false }}
+            />
+            <Stack.Screen
+              name="puzzles/piece-the-usa"
+              options={{ title: 'Piece the USA', gestureEnabled: false }}
+            />
             <Stack.Screen name="puzzles/guess-the-state" options={{ title: 'Guess the State' }} />
             <Stack.Screen name="trivia/index" options={{ title: 'Trivia' }} />
             <Stack.Screen name="trivia/guess-the-state" options={{ title: 'Guess the State' }} />
