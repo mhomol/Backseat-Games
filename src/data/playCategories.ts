@@ -31,8 +31,7 @@ export const PLAY_CATEGORIES: PlayCategory[] = [
     id: 'trivia',
     label: 'Trivia',
     color: 'blue',
-    // Placeholder until assets/branding/play/trivia.png lands.
-    icon: require('../../assets/branding/play/puzzles.png'),
+    icon: require('../../assets/branding/play/trivia.png'),
     route: '/trivia',
   },
 ];

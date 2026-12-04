@@ -15,7 +15,7 @@ export const TRIVIA: TriviaEntry[] = [
     id: 'guess-the-state',
     label: 'Guess the State',
     color: 'blue',
-    icon: require('../../assets/branding/play/puzzles.png'),
+    icon: require('../../assets/branding/play/trivia.png'),
     route: '/trivia/guess-the-state',
   },
 ];
