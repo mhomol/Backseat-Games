@@ -37,7 +37,7 @@ const SECTIONS = [
   {
     title: 'Puzzles',
     body:
-      'Start a Game opens Road Trip games, Puzzles, or Trivia. Join a Game still goes straight to a join code. Puzzles and Trivia stay on this phone — pass it around if you want to take turns. Fix the Mural cuts a landmark plate into pieces; tap two pieces to swap them. Easy is 12 pieces, Medium 24, Hard 54. A timer starts on the first tap and stops when you finish; the time is not saved. A small solved picture stays on screen; the state or province name appears only when you finish. Puzzles are not added to Your record.',
+      'Start a Game opens Road Trip games, Puzzles, or Trivia. Join a Game still goes straight to a join code. Puzzles and Trivia stay on this phone — pass it around if you want to take turns. Fix the Mural cuts a landmark plate into pieces; tap two pieces to swap them. Easy is 12 pieces, Medium 24, Hard 54. Piece the USA puts the lower 48 onto a map: tap a piece, then its outline. Pinch-zoom or tap Northeast for the small states. A timer starts on the first tap and stops when you finish; the time is not saved. Puzzles are not added to Your record.',
   },
   {
     title: 'Trivia',

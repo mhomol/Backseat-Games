@@ -33,7 +33,7 @@ Default rules live in **Settings**. When you host, the waiting room copies those
 
 ## Your record (this device)
 
-**Settings → Your record** shows wins, losses, and ties (**W–L–T**) for each road-trip game type. Stats are saved on **this iPhone only** — no internet or Game Center required. A round counts when the game reaches the finished celebration (host ends the game, or someone wins bingo/sign spotting). Ties and “nobody scored” endings count in the **T** column. Each phone tracks its own player in the car. License plates you claim are also saved as a **lifetime spotted collection** on this phone (unclaiming later does not remove them). Puzzles (Fix the Mural) and Trivia (Guess the State, State Capitals) are not added to Your record.
+**Settings → Your record** shows wins, losses, and ties (**W–L–T**) for each road-trip game type. Stats are saved on **this iPhone only** — no internet or Game Center required. A round counts when the game reaches the finished celebration (host ends the game, or someone wins bingo/sign spotting). Ties and “nobody scored” endings count in the **T** column. Each phone tracks its own player in the car. License plates you claim are also saved as a **lifetime spotted collection** on this phone (unclaiming later does not remove them). Puzzles (Fix the Mural, Piece the USA) and Trivia (Guess the State, State Capitals) are not added to Your record.
 
 ## Shared behavior
 
@@ -238,6 +238,25 @@ An on-phone puzzle. It does not use join codes, sessions, or Play online.
 A timer starts on your first tap and stops when the mural is together. Your time is shown at the end. It is not saved.
 
 Puzzles follow the active theme's waiting scenery. They are not added to Your record.
+
+---
+
+## Piece the USA
+
+An on-phone puzzle. It does not use join codes, sessions, or Play online. Alaska and Hawaii are not on this map.
+
+### How to open it
+
+1. Tap **Start a Game**.
+2. Tap **Puzzles**.
+3. Tap **Piece the USA**.
+
+### How a round plays
+
+1. The board is the lower 48 with empty outlines. Pieces sit in a tray, biggest states first.
+2. Tap a piece, then tap its place on the map. A wrong place buzzes and the piece stays in the tray.
+3. Pinch to zoom and drag to pan. **Northeast** zooms into the small states; **Whole map** zooms out.
+4. A timer starts on your first tap and stops when every state is placed. Your time is shown at the end. It is not saved.
 
 ---
 

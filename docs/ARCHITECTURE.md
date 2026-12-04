@@ -56,7 +56,7 @@ ASP.NET Core SignalR app in [`server/BackseatGames.Relay/`](../server/BackseatGa
 
 Rooms expire after **4 hours** of inactivity. Game logic stays on the host phone.
 
-On-phone puzzles (Fix the Mural) and trivia (Guess the State) do **not** use `GameType`, `SessionState`, or the relay. They are a local loop on this device.
+On-phone puzzles (Fix the Mural, Piece the USA) and trivia (Guess the State, State Capitals) do **not** use `GameType`, `SessionState`, or the relay. They are a local loop on this device.
 
 ### Host vs joiner
 
@@ -137,6 +137,7 @@ See [`src/types/game.ts`](../src/types/game.ts) for `SessionState`, `GameState`,
 | `/play` | Play category (Road Trip games / Puzzles / Trivia) |
 | `/puzzles` | Puzzle picker |
 | `/puzzles/fix-the-mural` | Fix the Mural (local; no session) |
+| `/puzzles/piece-the-usa` | Piece the USA (local; no session) |
 | `/puzzles/guess-the-state` | Redirect to `/trivia/guess-the-state` |
 | `/trivia` | Trivia picker |
 | `/trivia/guess-the-state` | Guess the State (local; no session) |
