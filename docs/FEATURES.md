@@ -8,7 +8,7 @@ How to play Backseat Games — written for family testers, not engineers.
 
 Typically the front-seat parent on their phone. **Start a Game** opens a category screen: **Road Trip games** (the existing host flow with the five game signs), **Puzzles**, or **Trivia**. **Join a Game** still goes straight to a join code. For a local road-trip round, leave **Play online** off on the game selection screen. For a car full of players, turn **Play online** on, wait for everyone to join, and tap **Start Game**.
 
-**Pricing:** Solo Mode is **free**. Joining is **free** for everyone. Hosting online (join codes / waiting room) requires a **one-time $0.99 in-app purchase** on iPhone — see [MONETIZATION.md](./MONETIZATION.md). Passengers never pay. Optional **themes** (Halloween, Thanksgiving, Christmas, and Barry) are separate one-time purchases; the Store shows the App Store price. Apply a theme you own in **Settings**. Buy from the **Store** button on Home. If the host applies a theme, everyone in that trip sees it.
+**Pricing:** Solo Mode is **free**. Joining is **free** for everyone. Hosting online (join codes / waiting room) requires a **one-time $0.99 in-app purchase** on iPhone — see [MONETIZATION.md](./MONETIZATION.md). Passengers never pay. Optional **themes** (Halloween, Thanksgiving, Christmas, and Barry) are separate one-time purchases; the Store shows the App Store price. Apply a theme you own in **Settings**. Buy from the **Store** button on Home. If the host applies a theme, everyone in that trip sees it. The Barry Store card (and **Settings** when you own Barry) includes **Meet Barry in his books**, which opens the Homol Works Barry page in the browser.
 
 ### How to join
 
