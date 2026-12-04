@@ -140,6 +140,7 @@ See [`src/types/game.ts`](../src/types/game.ts) for `SessionState`, `GameState`,
 | `/puzzles/guess-the-state` | Redirect to `/trivia/guess-the-state` |
 | `/trivia` | Trivia picker |
 | `/trivia/guess-the-state` | Guess the State (local; no session) |
+| `/trivia/state-capitals` | State Capitals (local; no session) |
 | `/host/setup` | Host picks game + name |
 | `/join` | Browse & join sessions |
 | `/lobby/[sessionId]` | Waiting room |

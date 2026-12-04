@@ -6,7 +6,7 @@ export type TriviaEntry = {
   label: string;
   color: SignPostColor;
   icon: ImageSourcePropType;
-  route: '/trivia/guess-the-state';
+  route: '/trivia/guess-the-state' | '/trivia/state-capitals';
 };
 
 /** Trivia picker. Add the next trivia game as another tile. */
@@ -17,5 +17,12 @@ export const TRIVIA: TriviaEntry[] = [
     color: 'blue',
     icon: require('../../assets/branding/play/trivia.png'),
     route: '/trivia/guess-the-state',
+  },
+  {
+    id: 'state-capitals',
+    label: 'State Capitals',
+    color: 'blue',
+    icon: require('../../assets/branding/play/trivia.png'),
+    route: '/trivia/state-capitals',
   },
 ];

@@ -11,8 +11,7 @@ export default function TriviaPickerScreen() {
     <SceneryScreenFrame variant="join">
       <OnSkyText style={styles.lead}>Trivia</OnSkyText>
       <OnSkyText tone="muted" style={styles.hint}>
-        Short on-phone quizzes for the back seat. Guess the State is first; more trivia can slot in
-        here later.
+        Short on-phone quizzes for the back seat. Guess a state from its shape, or name its capital.
       </OnSkyText>
       <View style={styles.tiles}>
         {TRIVIA.map((entry) => (

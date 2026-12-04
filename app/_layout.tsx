@@ -105,6 +105,7 @@ export default function RootLayout() {
             <Stack.Screen name="puzzles/guess-the-state" options={{ title: 'Guess the State' }} />
             <Stack.Screen name="trivia/index" options={{ title: 'Trivia' }} />
             <Stack.Screen name="trivia/guess-the-state" options={{ title: 'Guess the State' }} />
+            <Stack.Screen name="trivia/state-capitals" options={{ title: 'State Capitals' }} />
             <Stack.Screen name="host/setup" options={{ title: '' }} />
             <Stack.Screen name="join/index" options={{ title: '' }} />
             <Stack.Screen name="lobby/[sessionId]" options={{ title: '' }} />

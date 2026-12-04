@@ -33,7 +33,7 @@ Default rules live in **Settings**. When you host, the waiting room copies those
 
 ## Your record (this device)
 
-**Settings → Your record** shows wins, losses, and ties (**W–L–T**) for each road-trip game type. Stats are saved on **this iPhone only** — no internet or Game Center required. A round counts when the game reaches the finished celebration (host ends the game, or someone wins bingo/sign spotting). Ties and “nobody scored” endings count in the **T** column. Each phone tracks its own player in the car. License plates you claim are also saved as a **lifetime spotted collection** on this phone (unclaiming later does not remove them). Puzzles (Fix the Mural) and Trivia (Guess the State) are not added to Your record.
+**Settings → Your record** shows wins, losses, and ties (**W–L–T**) for each road-trip game type. Stats are saved on **this iPhone only** — no internet or Game Center required. A round counts when the game reaches the finished celebration (host ends the game, or someone wins bingo/sign spotting). Ties and “nobody scored” endings count in the **T** column. Each phone tracks its own player in the car. License plates you claim are also saved as a **lifetime spotted collection** on this phone (unclaiming later does not remove them). Puzzles (Fix the Mural) and Trivia (Guess the State, State Capitals) are not added to Your record.
 
 ## Shared behavior
 
@@ -196,6 +196,27 @@ Trivia follows the active theme's waiting scenery (Classic, holiday, and Barry).
 
 ---
 
+## State Capitals
+
+On-phone trivia. It does not use join codes, sessions, or Play online.
+
+### How to open it
+
+1. Tap **Start a Game**.
+2. Tap **Trivia**.
+3. Tap **State Capitals**.
+
+### How a set plays
+
+1. You see a US state outline. The state name is hidden until you answer.
+2. Pick the capital from **four** city names.
+3. After each guess, the app shows the capital, the state name, and that state's License Plates landmark art.
+4. Ten rounds make a set.
+
+Trivia is not added to Your record.
+
+---
+
 ## Fix the Mural
 
 An on-phone puzzle. It does not use join codes, sessions, or Play online.
@@ -213,6 +234,8 @@ An on-phone puzzle. It does not use join codes, sessions, or Play online.
 3. A small picture of the finished mural stays on screen so you can match pieces.
 4. Tap one piece, then tap another to swap them. Keep swapping until the mural matches the picture.
 5. The state or province name is shown only after you finish. Play again, or pass the phone.
+
+A timer starts on your first tap and stops when the mural is together. Your time is shown at the end. It is not saved.
 
 Puzzles follow the active theme's waiting scenery. They are not added to Your record.
 

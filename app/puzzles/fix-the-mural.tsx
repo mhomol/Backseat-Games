@@ -20,6 +20,7 @@ import {
   type MuralPuzzle,
 } from '@/puzzles/fixTheMural';
 import { playClaimFeedback, playTapFeedback, playWinFeedback } from '@/services/feedback';
+import { useElapsedTimer } from '@/hooks/useElapsedTimer';
 import { borders, colors, fonts, radii, spacing } from '@/theme';
 
 export default function FixTheMuralScreen() {
@@ -28,6 +29,7 @@ export default function FixTheMuralScreen() {
   const [selected, setSelected] = useState<number | null>(null);
   const [sheetOpen, setSheetOpen] = useState(true);
   const [boardWidth, setBoardWidth] = useState(0);
+  const timer = useElapsedTimer();
 
   const solved = puzzle ? isMuralSolved(puzzle.slots) : false;
   const plate = puzzle ? plateByCode[puzzle.plateCode] : undefined;
@@ -42,6 +44,7 @@ export default function FixTheMuralScreen() {
   }, [boardWidth, gap, puzzle]);
 
   const startPuzzle = (nextDifficulty: MuralDifficulty) => {
+    timer.reset();
     setDifficulty(nextDifficulty);
     setPuzzle(createMuralPuzzle(nextDifficulty));
     setSelected(null);
@@ -52,6 +55,7 @@ export default function FixTheMuralScreen() {
     if (!puzzle || solved) {
       return;
     }
+    timer.start();
     if (selected === null) {
       setSelected(index);
       void playTapFeedback();
@@ -67,6 +71,7 @@ export default function FixTheMuralScreen() {
     setPuzzle(nextPuzzle);
     setSelected(null);
     if (isMuralSolved(nextSlots)) {
+      timer.stop();
       void playWinFeedback();
     } else {
       void playClaimFeedback();
@@ -86,8 +91,10 @@ export default function FixTheMuralScreen() {
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <OnSkyText style={styles.status}>
         {solved
-          ? 'The mural is back together.'
-          : 'Tap one piece, then tap another to swap.'}
+          ? `The mural is back together · ${timer.label}`
+          : puzzle
+            ? `Tap two pieces to swap · ${timer.label}`
+            : 'Tap one piece, then tap another to swap.'}
       </OnSkyText>
       {plateImage ? (
         <View style={styles.referenceRow}>
@@ -160,7 +167,9 @@ export default function FixTheMuralScreen() {
       {solved && plate ? (
         <ContentCapsule style={styles.doneCard}>
           <Text style={styles.doneTitle}>{plate.name}</Text>
-          <Text style={styles.doneBody}>Pass the phone and fix another mural.</Text>
+          <Text style={styles.doneBody}>
+            You finished in {timer.label}. Pass the phone and fix another mural.
+          </Text>
           <BigButton
             label="Play again"
             onPress={() => {
