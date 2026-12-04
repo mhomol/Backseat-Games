@@ -85,9 +85,10 @@ describe('fixTheMural', () => {
     const framePadding = 16 * 2;
     const boardWidth = screenWidth - framePadding;
     const gap = muralGapForDifficulty('hard');
+    assert.equal(gap, 0);
     const { cellWidth, cellHeight } = muralCellSize(boardWidth, 9, 6, gap);
-    // ~37×28: width is near the 36pt floor; height is under it because the mural is 2:1.
-    assert.ok(cellWidth > 36 && cellWidth < 38, `hard cell width ${cellWidth}`);
-    assert.ok(cellHeight > 27 && cellHeight < 29, `hard cell height ${cellHeight}`);
+    // ~38×29: no gutters; height is under the 36pt floor because the mural is 2:1.
+    assert.ok(cellWidth > 37 && cellWidth < 39, `hard cell width ${cellWidth}`);
+    assert.ok(cellHeight > 28 && cellHeight < 30, `hard cell height ${cellHeight}`);
   });
 });

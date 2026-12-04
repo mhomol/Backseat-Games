@@ -1,110 +1,113 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, {
-  runOnJS,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Animated from 'react-native-reanimated';
 import { BigButton } from '@/components/BigButton';
 import { ContentCapsule } from '@/components/brand/ContentCapsule';
 import { OnSkyText } from '@/components/brand/OnSkyText';
 import { SceneryScreenFrame } from '@/components/brand/SceneryScreenFrame';
+import { DraggablePuzzlePiece } from '@/components/puzzles/DraggablePuzzlePiece';
 import { usaContiguousBoard, usaPieceImageByCode } from '@/data/usaContiguousImages';
 import { USA_CONTIGUOUS_SLOTS, USA_MAP_HEIGHT, USA_MAP_WIDTH } from '@/data/usaContiguousMap';
 import { useElapsedTimer } from '@/hooks/useElapsedTimer';
+import { usePuzzleCamera } from '@/hooks/usePuzzleCamera';
 import {
   boardLayoutHeight,
   fitTransform,
-  hitPadImagePx,
-  hitTestSlot,
   isMapSolved,
-  MAP_MAX_SCALE,
-  MAP_MIN_SCALE,
   northeastBounds,
-  placePiece,
-  trayOrder,
-  viewToImage,
 } from '@/puzzles/pieceTheUsa';
 import {
-  playClaimFeedback,
-  playInvalidFeedback,
-  playTapFeedback,
-  playWinFeedback,
-} from '@/services/feedback';
+  bringToFront,
+  scatterPosition,
+  USA_SNAP_PT,
+  zIndicesSmallOnTop,
+} from '@/puzzles/dragLock';
+import { playClaimFeedback, playWinFeedback } from '@/services/feedback';
 import { borders, colors, fonts, radii, spacing } from '@/theme';
 
-const TRAY_ORDER = trayOrder();
+type PieceLayout = {
+  code: string;
+  startX: number;
+  startY: number;
+  homeX: number;
+  homeY: number;
+  width: number;
+  height: number;
+};
+
+function slotLayout(slot: (typeof USA_CONTIGUOUS_SLOTS)[number], boardWidth: number, boardHeight: number) {
+  return {
+    homeX: (slot.x / USA_MAP_WIDTH) * boardWidth,
+    homeY: (slot.y / USA_MAP_HEIGHT) * boardHeight,
+    width: (slot.width / USA_MAP_WIDTH) * boardWidth,
+    height: (slot.height / USA_MAP_HEIGHT) * boardHeight,
+  };
+}
+
+function scatterLayouts(boardWidth: number, boardHeight: number, random: () => number): PieceLayout[] {
+  const playground = { width: boardWidth, height: boardHeight };
+  return USA_CONTIGUOUS_SLOTS.map((slot) => {
+    const sized = slotLayout(slot, boardWidth, boardHeight);
+    const start = scatterPosition(
+      sized,
+      playground,
+      { x: sized.homeX, y: sized.homeY },
+      USA_SNAP_PT * 1.5,
+      random,
+    );
+    return { code: slot.code, startX: start.x, startY: start.y, ...sized };
+  });
+}
 
 export default function PieceTheUsaScreen() {
   const [placed, setPlaced] = useState<Set<string>>(() => new Set());
-  const [selected, setSelected] = useState<string | null>(null);
   const [boardWidth, setBoardWidth] = useState(0);
+  const [scatterSeed, setScatterSeed] = useState(1);
+  const [zIndices, setZIndices] = useState<number[]>([]);
   const timer = useElapsedTimer();
+  const camera = usePuzzleCamera();
   const solved = isMapSolved(placed);
   const boardHeight = boardWidth > 0 ? boardLayoutHeight(boardWidth) : 0;
-  const remaining = useMemo(
-    () => TRAY_ORDER.filter((code) => !placed.has(code)),
-    [placed],
-  );
 
-  const scale = useSharedValue(1);
-  const translateX = useSharedValue(0);
-  const translateY = useSharedValue(0);
-  const pinchStart = useSharedValue(1);
-  const panStartX = useSharedValue(0);
-  const panStartY = useSharedValue(0);
+  const layouts = useMemo(() => {
+    if (boardWidth <= 0 || boardHeight <= 0) {
+      return [];
+    }
+    let seed = scatterSeed >>> 0;
+    const random = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    return scatterLayouts(boardWidth, boardHeight, random);
+  }, [boardWidth, boardHeight, scatterSeed]);
 
-  const resetZoom = () => {
-    scale.value = withTiming(1);
-    translateX.value = withTiming(0);
-    translateY.value = withTiming(0);
+  const areaList = useMemo(() => USA_CONTIGUOUS_SLOTS.map((slot) => slot.area), []);
+
+  const restart = () => {
+    timer.reset();
+    setPlaced(new Set());
+    setScatterSeed((current) => current + 1);
+    setZIndices(zIndicesSmallOnTop(areaList));
+    camera.resetZoom();
   };
 
   const zoomNortheast = () => {
     if (boardWidth <= 0 || boardHeight <= 0) {
       return;
     }
-    const fitted = fitTransform(northeastBounds(), boardWidth, boardHeight);
-    scale.value = withTiming(fitted.scale);
-    translateX.value = withTiming(fitted.translateX);
-    translateY.value = withTiming(fitted.translateY);
+    camera.applyFit(fitTransform(northeastBounds(), boardWidth, boardHeight));
   };
 
-  const restart = () => {
-    timer.reset();
-    setPlaced(new Set());
-    setSelected(null);
-    resetZoom();
-  };
-
-  const handleBoardTap = (viewX: number, viewY: number, nextScale: number, tx: number, ty: number) => {
-    if (solved || boardWidth <= 0 || boardHeight <= 0) {
+  const lockPiece = (code: string) => {
+    if (placed.has(code) || solved) {
       return;
     }
-    timer.start();
-    if (!selected) {
-      return;
-    }
-    const image = viewToImage(viewX, viewY, boardWidth, boardHeight, nextScale, tx, ty);
-    const unfilled = USA_CONTIGUOUS_SLOTS.filter((slot) => !placed.has(slot.code));
-    const pad = hitPadImagePx(boardWidth, nextScale);
-    const slot = hitTestSlot(image.x, image.y, unfilled, pad);
-    if (!slot) {
-      void playInvalidFeedback();
-      return;
-    }
-    const result = placePiece(placed, selected, slot.code);
-    if (!result.ok) {
-      void playInvalidFeedback();
-      setSelected(null);
-      return;
-    }
-    setPlaced(result.placed);
-    setSelected(null);
-    if (isMapSolved(result.placed)) {
+    const next = new Set(placed);
+    next.add(code);
+    setPlaced(next);
+    if (isMapSolved(next)) {
       timer.stop();
       void playWinFeedback();
     } else {
@@ -112,56 +115,23 @@ export default function PieceTheUsaScreen() {
     }
   };
 
-  const pinch = Gesture.Pinch()
-    .onBegin(() => {
-      pinchStart.value = scale.value;
-    })
-    .onUpdate((event) => {
-      const next = Math.min(MAP_MAX_SCALE, Math.max(MAP_MIN_SCALE, pinchStart.value * event.scale));
-      scale.value = next;
+  const pickUp = (index: number) => {
+    timer.start();
+    setZIndices((current) => {
+      const base = current.length === layouts.length ? current : zIndicesSmallOnTop(areaList);
+      return bringToFront(base, index);
     });
-
-  const pan = Gesture.Pan()
-    .minDistance(12)
-    .onBegin(() => {
-      panStartX.value = translateX.value;
-      panStartY.value = translateY.value;
-    })
-    .onUpdate((event) => {
-      translateX.value = panStartX.value + event.translationX;
-      translateY.value = panStartY.value + event.translationY;
-    })
-    .onEnd(() => {
-      if (scale.value <= 1.02) {
-        scale.value = withTiming(1);
-        translateX.value = withTiming(0);
-        translateY.value = withTiming(0);
-      }
-    });
-
-  const tap = Gesture.Tap().onEnd((event) => {
-    runOnJS(handleBoardTap)(event.x, event.y, scale.value, translateX.value, translateY.value);
-  });
-
-  const boardGesture = Gesture.Exclusive(tap, Gesture.Simultaneous(pinch, pan));
-
-  const boardStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: translateX.value },
-      { translateY: translateY.value },
-      { scale: scale.value },
-    ],
-  }));
+  };
 
   return (
     <SceneryScreenFrame variant="join">
       <OnSkyText style={styles.status}>
         {solved
           ? `You pieced the USA · ${timer.label}`
-          : `Tap a piece, then its place · ${timer.label} · ${placed.size}/48`}
+          : `Drag each state onto the map · ${timer.label} · ${placed.size}/48`}
       </OnSkyText>
       <View style={styles.zoomRow}>
-        <Pressable accessibilityRole="button" onPress={resetZoom} style={styles.zoomChip}>
+        <Pressable accessibilityRole="button" onPress={camera.resetZoom} style={styles.zoomChip}>
           <Text style={styles.zoomLabel}>Whole map</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={zoomNortheast} style={styles.zoomChip}>
@@ -174,23 +144,25 @@ export default function PieceTheUsaScreen() {
           const width = event.nativeEvent.layout.width;
           if (width > 0 && Math.abs(width - boardWidth) > 0.5) {
             setBoardWidth(width);
+            setZIndices(zIndicesSmallOnTop(areaList));
           }
         }}
       >
         {boardWidth > 0 ? (
-          <GestureDetector gesture={boardGesture}>
-            <Animated.View style={[{ width: boardWidth, height: boardHeight }, boardStyle]}>
+          <GestureDetector gesture={camera.cameraGesture}>
+            <Animated.View style={[{ width: boardWidth, height: boardHeight }, camera.boardStyle]}>
               <Image
                 source={usaContiguousBoard}
                 style={{ width: boardWidth, height: boardHeight }}
                 resizeMode="stretch"
-                accessibilityLabel="United States map with empty state outlines"
+                accessibilityLabel="United States silhouette"
               />
               {USA_CONTIGUOUS_SLOTS.filter((slot) => placed.has(slot.code)).map((slot) => {
                 const piece = usaPieceImageByCode[slot.code];
                 if (!piece) {
                   return null;
                 }
+                const sized = slotLayout(slot, boardWidth, boardHeight);
                 return (
                   <Image
                     key={slot.code}
@@ -199,12 +171,48 @@ export default function PieceTheUsaScreen() {
                     accessibilityIgnoresInvertColors
                     style={{
                       position: 'absolute',
-                      left: (slot.x / USA_MAP_WIDTH) * boardWidth,
-                      top: (slot.y / USA_MAP_HEIGHT) * boardHeight,
-                      width: (slot.width / USA_MAP_WIDTH) * boardWidth,
-                      height: (slot.height / USA_MAP_HEIGHT) * boardHeight,
+                      left: sized.homeX,
+                      top: sized.homeY,
+                      width: sized.width,
+                      height: sized.height,
+                      zIndex: 0,
                     }}
                   />
+                );
+              })}
+              {layouts.map((layout, index) => {
+                if (placed.has(layout.code) || solved) {
+                  return null;
+                }
+                const piece = usaPieceImageByCode[layout.code];
+                if (!piece) {
+                  return null;
+                }
+                return (
+                  <DraggablePuzzlePiece
+                    key={`${layout.code}-${scatterSeed}`}
+                    startX={layout.startX}
+                    startY={layout.startY}
+                    homeX={layout.homeX}
+                    homeY={layout.homeY}
+                    snapPt={USA_SNAP_PT}
+                    scale={camera.scale}
+                    zIndex={zIndices[index] ?? index + 1}
+                    onPickUp={() => {
+                      pickUp(index);
+                    }}
+                    onLock={() => {
+                      lockPiece(layout.code);
+                    }}
+                  >
+                    <Image
+                      source={piece}
+                      resizeMode="stretch"
+                      accessibilityIgnoresInvertColors
+                      accessibilityLabel="Map piece"
+                      style={{ width: layout.width, height: layout.height }}
+                    />
+                  </DraggablePuzzlePiece>
                 );
               })}
             </Animated.View>
@@ -226,37 +234,7 @@ export default function PieceTheUsaScreen() {
             variant="secondary"
           />
         </ContentCapsule>
-      ) : (
-        <ScrollView
-          horizontal
-          style={styles.tray}
-          contentContainerStyle={styles.trayContent}
-          showsHorizontalScrollIndicator={false}
-        >
-          {remaining.map((code) => {
-            const slot = USA_CONTIGUOUS_SLOTS.find((item) => item.code === code);
-            const piece = usaPieceImageByCode[code];
-            if (!slot || !piece) {
-              return null;
-            }
-            return (
-              <Pressable
-                key={code}
-                accessibilityRole="button"
-                accessibilityLabel="Map piece"
-                onPress={() => {
-                  timer.start();
-                  setSelected((current) => (current === code ? null : code));
-                  void playTapFeedback();
-                }}
-                style={[styles.trayPiece, selected === code && styles.trayPieceSelected]}
-              >
-                <Image source={piece} style={styles.trayImage} resizeMode="contain" accessibilityIgnoresInvertColors />
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      )}
+      ) : null}
     </SceneryScreenFrame>
   );
 }
@@ -292,33 +270,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderRadius: radii.md,
     marginBottom: spacing.sm,
-  },
-  tray: {
-    maxHeight: 96,
-    flexGrow: 0,
-  },
-  trayContent: {
-    gap: spacing.sm,
-    paddingBottom: spacing.sm,
-    alignItems: 'center',
-  },
-  trayPiece: {
-    width: 72,
-    height: 72,
-    backgroundColor: colors.cream,
-    borderWidth: borders.thick,
-    borderColor: colors.roadGrayLight,
-    borderRadius: radii.md,
-    padding: spacing.xs,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  trayPieceSelected: {
-    borderColor: colors.sunnyYellow,
-  },
-  trayImage: {
-    width: '100%',
-    height: '100%',
   },
   doneCard: {
     gap: spacing.md,

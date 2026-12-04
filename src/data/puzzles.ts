@@ -15,14 +15,14 @@ export const PUZZLES: PuzzleEntry[] = [
     id: 'fix-the-mural',
     label: 'Fix the Mural',
     color: 'green',
-    icon: require('../../assets/branding/play/puzzles.png'),
+    icon: require('../../assets/branding/games/fix-the-mural.png'),
     route: '/puzzles/fix-the-mural',
   },
   {
     id: 'piece-the-usa',
     label: 'Piece the USA',
     color: 'green',
-    icon: require('../../assets/branding/play/puzzles.png'),
+    icon: require('../../assets/branding/games/piece-the-usa.png'),
     route: '/puzzles/piece-the-usa',
   },
 ];

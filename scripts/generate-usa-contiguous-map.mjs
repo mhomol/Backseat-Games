@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Rasterize a shared-projection contiguous-US board (empty slots) plus one
- * piece PNG per state, using the same Census shapefile and Albers settings as
+ * Rasterize a shared-projection contiguous-US board (dissolved country
+ * silhouette, outer stroke only — no internal state lines) plus one piece PNG
+ * per state, using the same Census shapefile and Albers settings as
  * generate-state-outlines.mjs. Alaska and Hawaii are omitted.
  *
  * Usage:
@@ -32,9 +33,10 @@ const SHAPE_BASENAME = 'cb_2024_us_state_20m';
 const WIDTH = 2000;
 const HEIGHT = 1240;
 const PAD = 36;
-const BOARD_FILL = '#FFF8EE';
-const BOARD_STROKE = '#4A4F58';
-const BOARD_STROKE_WIDTH = 4;
+const BOARD_FILL = { r: 255, g: 248, b: 238, a: 255 };
+const BOARD_STROKE = { r: 74, g: 79, b: 88, a: 255 };
+const BOARD_STROKE_PX = 4;
+const SEAM_CLOSE_STROKE = 4;
 const PIECE_FILL = '#3BCA6E';
 const PIECE_STROKE = '#2BA85A';
 const PIECE_STROKE_WIDTH = 3;
@@ -187,6 +189,116 @@ function escapeAttr(value) {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 }
 
+function morphClose(mask, width, height) {
+  const dilated = dilateMask(mask, width, height);
+  return erodeMask(dilated, width, height);
+}
+
+function dilateMask(mask, width, height) {
+  const next = new Uint8Array(mask.length);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      let on = 0;
+      for (let dy = -1; dy <= 1 && !on; dy += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx >= 0 && ny >= 0 && nx < width && ny < height && mask[ny * width + nx]) {
+            on = 1;
+            break;
+          }
+        }
+      }
+      next[y * width + x] = on;
+    }
+  }
+  return next;
+}
+
+function erodeMask(mask, width, height) {
+  const next = new Uint8Array(mask.length);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      let on = 1;
+      for (let dy = -1; dy <= 1 && on; dy += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height || !mask[ny * width + nx]) {
+            on = 0;
+            break;
+          }
+        }
+      }
+      next[y * width + x] = on;
+    }
+  }
+  return next;
+}
+
+function writeRgba(out, index, color) {
+  const offset = index * 4;
+  out[offset] = color.r;
+  out[offset + 1] = color.g;
+  out[offset + 2] = color.b;
+  out[offset + 3] = color.a;
+}
+
+async function rasterizeDissolvedBoard(pathDs) {
+  const fillHex = '#FFF8EE';
+  const paths = pathDs
+    .map(
+      (d) =>
+        `<path fill="${fillHex}" stroke="${fillHex}" stroke-width="${SEAM_CLOSE_STROKE}" stroke-linejoin="round" fill-rule="evenodd" d="${escapeAttr(d)}"/>`,
+    )
+    .join('\n  ');
+  const fillSvg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
+  ${paths}
+</svg>`;
+  const { data, info } = await sharp(Buffer.from(fillSvg))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const filled = new Uint8Array(width * height);
+  for (let i = 0; i < filled.length; i += 1) {
+    filled[i] = data[i * 4 + 3] > 127 ? 1 : 0;
+  }
+  const closed = morphClose(filled, width, height);
+  const radius = BOARD_STROKE_PX;
+  const radiusSq = radius * radius;
+  const out = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const i = y * width + x;
+      if (closed[i]) {
+        writeRgba(out, i, BOARD_FILL);
+        continue;
+      }
+      let near = false;
+      for (let dy = -radius; dy <= radius && !near; dy += 1) {
+        for (let dx = -radius; dx <= radius; dx += 1) {
+          if (dx * dx + dy * dy > radiusSq) {
+            continue;
+          }
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx >= 0 && ny >= 0 && nx < width && ny < height && closed[ny * width + nx]) {
+            near = true;
+          }
+        }
+      }
+      if (near) {
+        writeRgba(out, i, BOARD_STROKE);
+      }
+    }
+  }
+  await sharp(out, { raw: { width, height, channels: 4 } })
+    .png()
+    .toFile(join(OUT_DIR, 'board.png'));
+}
+
 async function main() {
   await mkdir(CACHE_DIR, { recursive: true });
   await mkdir(PIECES_DIR, { recursive: true });
@@ -245,7 +357,7 @@ async function main() {
   );
   const path = geoPath(projection);
 
-  const boardPaths = [];
+  const boardPathDs = [];
   const slots = [];
   for (const state of states) {
     const d = path(state.geojson);
@@ -261,9 +373,7 @@ async function main() {
     const yMax = Math.min(HEIGHT, Math.ceil(y1 + PIECE_PAD));
     const width = Math.max(1, xMax - x);
     const height = Math.max(1, yMax - y);
-    boardPaths.push(
-      `<path fill="${BOARD_FILL}" stroke="${BOARD_STROKE}" stroke-width="${BOARD_STROKE_WIDTH}" stroke-linejoin="round" fill-rule="evenodd" d="${escapeAttr(d)}"/>`,
-    );
+    boardPathDs.push(d);
     const pieceSvg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <g transform="translate(${-x} ${-y})">
@@ -284,12 +394,7 @@ async function main() {
     });
   }
 
-  const boardSvg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
-  <rect width="${WIDTH}" height="${HEIGHT}" fill="#D7EEF8"/>
-  ${boardPaths.join('\n  ')}
-</svg>`;
-  await sharp(Buffer.from(boardSvg)).png().toFile(join(OUT_DIR, 'board.png'));
+  await rasterizeDissolvedBoard(boardPathDs);
 
   const dataSource = `/** Generated by scripts/generate-usa-contiguous-map.mjs — do not edit by hand. */
 
