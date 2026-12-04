@@ -7,6 +7,7 @@ import { OnSkyText } from '@/components/brand/OnSkyText';
 import { SceneryScreenFrame } from '@/components/brand/SceneryScreenFrame';
 import { DraggablePuzzlePiece } from '@/components/puzzles/DraggablePuzzlePiece';
 import { PuzzleWinCard } from '@/components/puzzles/PuzzleWinCard';
+import { UsaMapPiece } from '@/components/puzzles/UsaMapPiece';
 import { usaContiguousBoard, usaPieceImageByCode } from '@/data/usaContiguousImages';
 import { USA_CONTIGUOUS_SLOTS, USA_MAP_HEIGHT, USA_MAP_WIDTH } from '@/data/usaContiguousMap';
 import { useElapsedTimer } from '@/hooks/useElapsedTimer';
@@ -162,20 +163,24 @@ export default function PieceTheUsaScreen() {
                 }
                 const sized = slotLayout(slot, boardWidth, boardHeight);
                 return (
-                  <Image
+                  <View
                     key={slot.code}
-                    source={piece}
-                    resizeMode="stretch"
-                    accessibilityIgnoresInvertColors
+                    pointerEvents="none"
                     style={{
                       position: 'absolute',
                       left: sized.homeX,
                       top: sized.homeY,
-                      width: sized.width,
-                      height: sized.height,
                       zIndex: 0,
                     }}
-                  />
+                  >
+                    <UsaMapPiece
+                      code={slot.code}
+                      source={piece}
+                      width={sized.width}
+                      height={sized.height}
+                      locked
+                    />
+                  </View>
                 );
               })}
               {layouts.map((layout, index) => {
@@ -203,12 +208,12 @@ export default function PieceTheUsaScreen() {
                       lockPiece(layout.code);
                     }}
                   >
-                    <Image
+                    <UsaMapPiece
+                      code={layout.code}
                       source={piece}
-                      resizeMode="stretch"
-                      accessibilityIgnoresInvertColors
-                      accessibilityLabel="Map piece"
-                      style={{ width: layout.width, height: layout.height }}
+                      width={layout.width}
+                      height={layout.height}
+                      locked={false}
                     />
                   </DraggablePuzzlePiece>
                 );

@@ -254,7 +254,7 @@ An on-phone puzzle. It does not use join codes, sessions, or Play online. Alaska
 ### How a round plays
 
 1. The board is a lower-48 country silhouette with an outer border only — no state outlines. Pieces start in a jumbled pile on the map.
-2. Drag a state onto its place. When it is close enough it snaps in and cannot be moved again. A miss stays where you dropped it.
+2. Drag a state onto its place. Loose pieces stay green. When a piece is close enough it snaps in, changes to a map color (neighbors don’t share a color), and cannot be moved again. A miss stays where you dropped it.
 3. One finger drags a piece. Two fingers pinch-zoom and pan. **Northeast** zooms into the small states; **Whole map** zooms out. Tiny states stay true map size — zoom in to grab them.
 4. A timer starts on your first drag and stops when every state is placed. A celebration card pops up in the middle with **You pieced together the USA!** and **Finished in** your time. **Play again** or **Back**. The time is not saved.
 
