@@ -6,7 +6,7 @@ import { borders, colors, fonts, radii, spacing } from '@/theme';
 const IOS_CARDS = [
   {
     title: 'Solo is always free',
-    body: 'Start a Game opens Road Trip games or Puzzles. All five road-trip games work offline, including Hangman Solo (Easy, Medium, or Hard from a local list).'
+    body: 'Start a Game opens Road Trip games, Puzzles, or Trivia. All five road-trip games work offline, including Hangman Solo (Easy, Medium, or Hard from a local list).'
   },
   {
     title: 'Play online when the car joins',
@@ -21,7 +21,7 @@ const IOS_CARDS = [
 const ANDROID_CARDS = [
   {
     title: 'Solo is always free',
-    body: 'Start a Game opens Road Trip games or Puzzles. All five road-trip games work offline, including Hangman Solo (Easy, Medium, or Hard from a local list).'
+    body: 'Start a Game opens Road Trip games, Puzzles, or Trivia. All five road-trip games work offline, including Hangman Solo (Easy, Medium, or Hard from a local list).'
   },
   {
     title: 'Games for the road',

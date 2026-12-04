@@ -6,16 +6,16 @@ export type PuzzleEntry = {
   label: string;
   color: SignPostColor;
   icon: ImageSourcePropType;
-  route: '/puzzles/guess-the-state';
+  route: '/puzzles/fix-the-mural';
 };
 
 /** Puzzles picker. Add the next puzzle as another tile. */
 export const PUZZLES: PuzzleEntry[] = [
   {
-    id: 'guess-the-state',
-    label: 'Guess the State',
+    id: 'fix-the-mural',
+    label: 'Fix the Mural',
     color: 'green',
     icon: require('../../assets/branding/play/puzzles.png'),
-    route: '/puzzles/guess-the-state',
+    route: '/puzzles/fix-the-mural',
   },
 ];

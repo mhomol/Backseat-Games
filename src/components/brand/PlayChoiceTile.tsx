@@ -1,4 +1,12 @@
-import { Image, Pressable, StyleSheet, Text, type ImageSourcePropType } from 'react-native';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  type ImageSourcePropType,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { playTapFeedback } from '@/services/feedback';
 import { borders, fonts, radii, shadows, spacing, signPostColors, type SignPostColor } from '@/theme';
 
@@ -8,6 +16,7 @@ type PlayChoiceTileProps = {
   icon: ImageSourcePropType;
   onPress: () => void;
   accessibilityLabel?: string;
+  style?: StyleProp<ViewStyle>;
 };
 
 /** Large sky-area tile. Two fit a phone row; a third wraps at the same size. */
@@ -17,6 +26,7 @@ export function PlayChoiceTile({
   icon,
   onPress,
   accessibilityLabel,
+  style,
 }: PlayChoiceTileProps) {
   const palette = signPostColors[color];
 
@@ -31,6 +41,7 @@ export function PlayChoiceTile({
       style={({ pressed }) => [
         styles.tile,
         { backgroundColor: palette.fill, borderColor: palette.border },
+        style,
         pressed && styles.pressed,
       ]}
     >

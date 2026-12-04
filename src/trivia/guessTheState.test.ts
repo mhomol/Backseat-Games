@@ -47,6 +47,10 @@ describe('play icons', () => {
     assert.equal(existsSync(join(playIconsDir, 'road-trip.png')), true);
     assert.equal(existsSync(join(playIconsDir, 'puzzles.png')), true);
   });
+
+  it('keeps the Puzzles icon as the Trivia placeholder until trivia.png ships', () => {
+    assert.equal(existsSync(join(playIconsDir, 'puzzles.png')), true);
+  });
 });
 
 describe('guessTheState', () => {

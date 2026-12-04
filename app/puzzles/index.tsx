@@ -11,8 +11,8 @@ export default function PuzzlePickerScreen() {
     <SceneryScreenFrame variant="join">
       <OnSkyText style={styles.lead}>Puzzles</OnSkyText>
       <OnSkyText tone="muted" style={styles.hint}>
-        Short on-phone rounds for the back seat. Guess the State is first; more puzzles can slot in
-        here later.
+        Short on-phone rounds for the back seat. Scramble a landmark mural and tap pieces to swap
+        them back.
       </OnSkyText>
       <View style={styles.tiles}>
         {PUZZLES.map((puzzle) => (

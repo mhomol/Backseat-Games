@@ -6,7 +6,7 @@ How to play Backseat Games — written for family testers, not engineers.
 
 ### Who should host?
 
-Typically the front-seat parent on their phone. **Start a Game** opens a category screen: **Road Trip games** (the existing host flow with the five game signs) or **Puzzles**. **Join a Game** still goes straight to a join code. For a local road-trip round, leave **Play online** off on the game selection screen. For a car full of players, turn **Play online** on, wait for everyone to join, and tap **Start Game**.
+Typically the front-seat parent on their phone. **Start a Game** opens a category screen: **Road Trip games** (the existing host flow with the five game signs), **Puzzles**, or **Trivia**. **Join a Game** still goes straight to a join code. For a local road-trip round, leave **Play online** off on the game selection screen. For a car full of players, turn **Play online** on, wait for everyone to join, and tap **Start Game**.
 
 **Pricing:** Solo Mode is **free**. Joining is **free** for everyone. Hosting online (join codes / waiting room) requires a **one-time $0.99 in-app purchase** on iPhone — see [MONETIZATION.md](./MONETIZATION.md). Passengers never pay. Optional **themes** (Halloween, Thanksgiving, Christmas, and Barry) are separate one-time purchases; the Store shows the App Store price. Apply a theme you own in **Settings**. Buy from the **Store** button on Home. If the host applies a theme, everyone in that trip sees it.
 
@@ -33,7 +33,7 @@ Default rules live in **Settings**. When you host, the waiting room copies those
 
 ## Your record (this device)
 
-**Settings → Your record** shows wins, losses, and ties (**W–L–T**) for each road-trip game type. Stats are saved on **this iPhone only** — no internet or Game Center required. A round counts when the game reaches the finished celebration (host ends the game, or someone wins bingo/sign spotting). Ties and “nobody scored” endings count in the **T** column. Each phone tracks its own player in the car. License plates you claim are also saved as a **lifetime spotted collection** on this phone (unclaiming later does not remove them). Puzzles (Guess the State) are not added to Your record.
+**Settings → Your record** shows wins, losses, and ties (**W–L–T**) for each road-trip game type. Stats are saved on **this iPhone only** — no internet or Game Center required. A round counts when the game reaches the finished celebration (host ends the game, or someone wins bingo/sign spotting). Ties and “nobody scored” endings count in the **T** column. Each phone tracks its own player in the car. License plates you claim are also saved as a **lifetime spotted collection** on this phone (unclaiming later does not remove them). Puzzles (Fix the Mural) and Trivia (Guess the State) are not added to Your record.
 
 ## Shared behavior
 
@@ -177,12 +177,12 @@ Each player gets a **shuffled unique card of vehicle colors** — Easy is 3×3 w
 
 ## Guess the State
 
-An on-phone puzzle. It does not use join codes, sessions, or Play online.
+On-phone trivia. It does not use join codes, sessions, or Play online.
 
 ### How to open it
 
 1. Tap **Start a Game**.
-2. Tap **Puzzles**.
+2. Tap **Trivia**.
 3. Tap **Guess the State**.
 
 ### How a set plays
@@ -192,7 +192,29 @@ An on-phone puzzle. It does not use join codes, sessions, or Play online.
 3. After each guess, the app shows that state's License Plates landmark art.
 4. Ten rounds make a set. Your score is how many you got right. Play again, or pass the phone.
 
-Puzzles follow the active theme's waiting scenery (Classic, holiday, and Barry). They are not added to Your record.
+Trivia follows the active theme's waiting scenery (Classic, holiday, and Barry). It is not added to Your record.
+
+---
+
+## Fix the Mural
+
+An on-phone puzzle. It does not use join codes, sessions, or Play online.
+
+### How to open it
+
+1. Tap **Start a Game**.
+2. Tap **Puzzles**.
+3. Tap **Fix the Mural**.
+
+### How a round plays
+
+1. Pick **Easy** (12 pieces), **Medium** (24), or **Hard** (54).
+2. A random US or Canadian plate landmark is cut up and scrambled.
+3. A small picture of the finished mural stays on screen so you can match pieces.
+4. Tap one piece, then tap another to swap them. Keep swapping until the mural matches the picture.
+5. The state or province name is shown only after you finish. Play again, or pass the phone.
+
+Puzzles follow the active theme's waiting scenery. They are not added to Your record.
 
 ---
 
