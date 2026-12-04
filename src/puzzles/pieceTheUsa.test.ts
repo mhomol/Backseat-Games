@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { USA_CONTIGUOUS_SLOTS } from '../data/usaContiguousMap';
 import {
   boardLayoutHeight,
@@ -34,6 +35,25 @@ describe('pieceTheUsa', () => {
     for (const slot of USA_CONTIGUOUS_SLOTS) {
       assert.equal(existsSync(join(mapDir, 'pieces', `${slot.code}.png`)), true, slot.code);
     }
+  });
+
+  it('uses a dissolved silhouette board with transparent outside pixels', async () => {
+    const { data, info } = await sharp(join(mapDir, 'board.png'))
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    let transparent = 0;
+    let opaque = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 16) {
+        transparent += 1;
+      } else if (data[i + 3] > 200) {
+        opaque += 1;
+      }
+    }
+    assert.equal(info.channels, 4);
+    assert.ok(transparent > info.width * info.height * 0.2, `transparent ${transparent}`);
+    assert.ok(opaque > info.width * info.height * 0.2, `opaque ${opaque}`);
   });
 
   it('orders the tray biggest-first', () => {

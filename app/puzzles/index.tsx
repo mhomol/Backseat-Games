@@ -11,8 +11,8 @@ export default function PuzzlePickerScreen() {
     <SceneryScreenFrame variant="join">
       <OnSkyText style={styles.lead}>Puzzles</OnSkyText>
       <OnSkyText tone="muted" style={styles.hint}>
-        Short on-phone rounds for the back seat. Fix a landmark mural, or piece the lower 48 onto
-        the map.
+        Short on-phone rounds for the back seat. Drag mural pieces onto the board, or drag the lower
+        48 onto the map.
       </OnSkyText>
       <View style={styles.tiles}>
         {PUZZLES.map((puzzle) => (

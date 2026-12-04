@@ -230,12 +230,12 @@ An on-phone puzzle. It does not use join codes, sessions, or Play online.
 ### How a round plays
 
 1. Pick **Easy** (12 pieces), **Medium** (24), or **Hard** (54).
-2. A random US or Canadian plate landmark is cut up and scrambled.
-3. A small picture of the finished mural stays on screen so you can match pieces.
-4. Tap one piece, then tap another to swap them. Keep swapping until the mural matches the picture.
+2. A random US or Canadian plate landmark is cut into rectangles and scattered.
+3. A small picture of the finished mural stays on screen so you can match pieces. The board itself is an empty cream rectangle (no ghost of the mural).
+4. Drag each piece onto the board. When it is close enough to the right spot it snaps in and stays put. Pinch-zoom and two-finger pan if the pile is tight.
 5. The state or province name is shown only after you finish. Play again, or pass the phone.
 
-A timer starts on your first tap and stops when the mural is together. Your time is shown at the end. It is not saved.
+A timer starts on your first drag and stops when the mural is together. Your time is shown at the end. It is not saved.
 
 Puzzles follow the active theme's waiting scenery. They are not added to Your record.
 
@@ -253,10 +253,10 @@ An on-phone puzzle. It does not use join codes, sessions, or Play online. Alaska
 
 ### How a round plays
 
-1. The board is the lower 48 with empty outlines. Pieces sit in a tray, biggest states first.
-2. Tap a piece, then tap its place on the map. A wrong place buzzes and the piece stays in the tray.
-3. Pinch to zoom and drag to pan. **Northeast** zooms into the small states; **Whole map** zooms out.
-4. A timer starts on your first tap and stops when every state is placed. Your time is shown at the end. It is not saved.
+1. The board is a lower-48 country silhouette with an outer border only — no state outlines. Pieces start in a jumbled pile on the map.
+2. Drag a state onto its place. When it is close enough it snaps in and cannot be moved again. A miss stays where you dropped it.
+3. One finger drags a piece. Two fingers pinch-zoom and pan. **Northeast** zooms into the small states; **Whole map** zooms out. Tiny states stay true map size — zoom in to grab them.
+4. A timer starts on your first drag and stops when every state is placed. Your time is shown at the end. It is not saved.
 
 ---
 

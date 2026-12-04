@@ -15,14 +15,14 @@ export const TRIVIA: TriviaEntry[] = [
     id: 'guess-the-state',
     label: 'Guess the State',
     color: 'blue',
-    icon: require('../../assets/branding/play/trivia.png'),
+    icon: require('../../assets/branding/games/guess-the-state.png'),
     route: '/trivia/guess-the-state',
   },
   {
     id: 'state-capitals',
     label: 'State Capitals',
     color: 'blue',
-    icon: require('../../assets/branding/play/trivia.png'),
+    icon: require('../../assets/branding/games/state-capitals.png'),
     route: '/trivia/state-capitals',
   },
 ];

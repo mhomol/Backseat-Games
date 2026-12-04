@@ -16,6 +16,7 @@ import {
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const outlinesDir = join(repoRoot, 'assets/state-outlines');
 const playIconsDir = join(repoRoot, 'assets/branding/play');
+const gameIconsDir = join(repoRoot, 'assets/branding/games');
 
 function seededRandom(seed: number): () => number {
   let value = seed >>> 0;
@@ -47,6 +48,19 @@ describe('play icons', () => {
     assert.equal(existsSync(join(playIconsDir, 'road-trip.png')), true);
     assert.equal(existsSync(join(playIconsDir, 'puzzles.png')), true);
     assert.equal(existsSync(join(playIconsDir, 'trivia.png')), true);
+  });
+
+  it('bundles a 512×512 RGBA icon for each puzzle and trivia game', async () => {
+    const { default: sharp } = await import('sharp');
+    const ids = ['fix-the-mural', 'piece-the-usa', 'guess-the-state', 'state-capitals'];
+    for (const id of ids) {
+      const file = join(gameIconsDir, `${id}.png`);
+      assert.equal(existsSync(file), true, id);
+      const meta = await sharp(file).metadata();
+      assert.equal(meta.width, 512, id);
+      assert.equal(meta.height, 512, id);
+      assert.equal(meta.channels, 4, id);
+    }
   });
 });
 

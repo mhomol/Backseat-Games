@@ -105,8 +105,8 @@ export function muralCellSize(
   return { cellWidth, cellHeight, boardHeight };
 }
 
-export function muralGapForDifficulty(difficulty: MuralDifficulty): number {
-  return difficulty === 'hard' ? 1 : 2;
+export function muralGapForDifficulty(_difficulty: MuralDifficulty): number {
+  return 0;
 }
 
 export function homeCol(homeIndex: number, cols: number): number {

@@ -1,81 +1,133 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Animated from 'react-native-reanimated';
 import { BigButton } from '@/components/BigButton';
 import { ContentCapsule } from '@/components/brand/ContentCapsule';
 import { OnSkyText } from '@/components/brand/OnSkyText';
 import { SceneryScreenFrame } from '@/components/brand/SceneryScreenFrame';
+import { DraggablePuzzlePiece } from '@/components/puzzles/DraggablePuzzlePiece';
 import { FixTheMuralDifficultySheet } from '@/components/FixTheMuralDifficultySheet';
 import { plateByCode } from '@/data';
 import { plateImageByCode } from '@/data/plateImages';
+import { useElapsedTimer } from '@/hooks/useElapsedTimer';
+import { usePuzzleCamera } from '@/hooks/usePuzzleCamera';
 import {
   createMuralPuzzle,
   homeCol,
   homeRow,
-  isMuralSolved,
   muralCellSize,
   muralGapForDifficulty,
-  swapMuralSlots,
+  muralPieceCount,
   type MuralDifficulty,
   type MuralPuzzle,
 } from '@/puzzles/fixTheMural';
-import { playClaimFeedback, playTapFeedback, playWinFeedback } from '@/services/feedback';
-import { useElapsedTimer } from '@/hooks/useElapsedTimer';
+import {
+  bringToFront,
+  MURAL_SNAP_PT,
+  scatterPosition,
+  zIndicesSmallOnTop,
+} from '@/puzzles/dragLock';
+import { playClaimFeedback, playWinFeedback } from '@/services/feedback';
 import { borders, colors, fonts, radii, spacing } from '@/theme';
 
+type MuralPieceLayout = {
+  home: number;
+  startX: number;
+  startY: number;
+  homeX: number;
+  homeY: number;
+};
+
 export default function FixTheMuralScreen() {
-  const [difficulty, setDifficulty] = useState<MuralDifficulty | null>(null);
   const [puzzle, setPuzzle] = useState<MuralPuzzle | null>(null);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [locked, setLocked] = useState<Set<number>>(() => new Set());
   const [sheetOpen, setSheetOpen] = useState(true);
   const [boardWidth, setBoardWidth] = useState(0);
+  const [playgroundHeight, setPlaygroundHeight] = useState(0);
+  const [scatterSeed, setScatterSeed] = useState(1);
+  const [zIndices, setZIndices] = useState<number[]>([]);
   const timer = useElapsedTimer();
+  const camera = usePuzzleCamera();
 
-  const solved = puzzle ? isMuralSolved(puzzle.slots) : false;
   const plate = puzzle ? plateByCode[puzzle.plateCode] : undefined;
   const plateImage = puzzle ? plateImageByCode[puzzle.plateCode] : undefined;
-  const gap = muralGapForDifficulty(difficulty ?? 'easy');
+  const solved = puzzle ? locked.size >= muralPieceCount({ cols: puzzle.cols, rows: puzzle.rows }) : false;
 
   const cellMetrics = useMemo(() => {
     if (!puzzle || boardWidth <= 0) {
       return null;
     }
-    return muralCellSize(boardWidth, puzzle.cols, puzzle.rows, gap);
-  }, [boardWidth, gap, puzzle]);
+    return muralCellSize(boardWidth, puzzle.cols, puzzle.rows, muralGapForDifficulty('hard'));
+  }, [boardWidth, puzzle]);
+
+  const layouts = useMemo(() => {
+    if (!puzzle || !cellMetrics || boardWidth <= 0 || playgroundHeight <= 0) {
+      return [];
+    }
+    let seed = scatterSeed >>> 0;
+    const random = () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    const playground = {
+      width: boardWidth,
+      height: Math.max(playgroundHeight, cellMetrics.boardHeight),
+    };
+    const count = muralPieceCount({ cols: puzzle.cols, rows: puzzle.rows });
+    const pieces: MuralPieceLayout[] = [];
+    for (let home = 0; home < count; home += 1) {
+      const col = homeCol(home, puzzle.cols);
+      const row = homeRow(home, puzzle.cols);
+      const homeX = col * cellMetrics.cellWidth;
+      const homeY = row * cellMetrics.cellHeight;
+      const start = scatterPosition(
+        { width: cellMetrics.cellWidth, height: cellMetrics.cellHeight },
+        playground,
+        { x: homeX, y: homeY },
+        MURAL_SNAP_PT * 1.5,
+        random,
+      );
+      pieces.push({ home, startX: start.x, startY: start.y, homeX, homeY });
+    }
+    return pieces;
+  }, [boardWidth, cellMetrics, playgroundHeight, puzzle, scatterSeed]);
 
   const startPuzzle = (nextDifficulty: MuralDifficulty) => {
     timer.reset();
-    setDifficulty(nextDifficulty);
-    setPuzzle(createMuralPuzzle(nextDifficulty));
-    setSelected(null);
+    camera.resetZoom();
+    const next = createMuralPuzzle(nextDifficulty);
+    setPuzzle(next);
+    setLocked(new Set());
+    setScatterSeed((current) => current + 1);
+    const count = muralPieceCount({ cols: next.cols, rows: next.rows });
+    setZIndices(zIndicesSmallOnTop(Array.from({ length: count }, () => 1)));
     setSheetOpen(false);
   };
 
-  const onSlotPress = (index: number) => {
-    if (!puzzle || solved) {
+  const lockPiece = (home: number) => {
+    if (!puzzle || locked.has(home) || solved) {
       return;
     }
-    timer.start();
-    if (selected === null) {
-      setSelected(index);
-      void playTapFeedback();
-      return;
-    }
-    if (selected === index) {
-      setSelected(null);
-      void playTapFeedback();
-      return;
-    }
-    const nextSlots = swapMuralSlots(puzzle.slots, selected, index);
-    const nextPuzzle = { ...puzzle, slots: nextSlots };
-    setPuzzle(nextPuzzle);
-    setSelected(null);
-    if (isMuralSolved(nextSlots)) {
+    const next = new Set(locked);
+    next.add(home);
+    setLocked(next);
+    if (next.size >= muralPieceCount({ cols: puzzle.cols, rows: puzzle.rows })) {
       timer.stop();
       void playWinFeedback();
     } else {
       void playClaimFeedback();
     }
+  };
+
+  const pickUp = (index: number) => {
+    timer.start();
+    setZIndices((current) => {
+      const count = puzzle ? muralPieceCount({ cols: puzzle.cols, rows: puzzle.rows }) : 0;
+      const base = current.length === count ? current : zIndicesSmallOnTop(Array.from({ length: count }, () => 1));
+      return bringToFront(base, index);
+    });
   };
 
   const onCancelSheet = () => {
@@ -88,13 +140,12 @@ export default function FixTheMuralScreen() {
 
   return (
     <SceneryScreenFrame variant="join">
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <OnSkyText style={styles.status}>
         {solved
           ? `The mural is back together · ${timer.label}`
           : puzzle
-            ? `Tap two pieces to swap · ${timer.label}`
-            : 'Tap one piece, then tap another to swap.'}
+            ? `Drag each piece onto the board · ${timer.label}`
+            : 'Pick Easy, Medium, or Hard to scramble a mural.'}
       </OnSkyText>
       {plateImage ? (
         <View style={styles.referenceRow}>
@@ -108,56 +159,113 @@ export default function FixTheMuralScreen() {
       ) : null}
       {puzzle && plateImage ? (
         <View
-          style={styles.board}
+          style={styles.playground}
           onLayout={(event) => {
-            const width = event.nativeEvent.layout.width;
+            const { width, height } = event.nativeEvent.layout;
             if (width > 0 && Math.abs(width - boardWidth) > 0.5) {
               setBoardWidth(width);
             }
+            if (height > 0 && Math.abs(height - playgroundHeight) > 0.5) {
+              setPlaygroundHeight(height);
+            }
           }}
         >
-          {cellMetrics
-            ? puzzle.slots.map((home, index) => {
-                const col = homeCol(home, puzzle.cols);
-                const row = homeRow(home, puzzle.cols);
-                const imageWidth = cellMetrics.cellWidth * puzzle.cols;
-                const imageHeight = cellMetrics.cellHeight * puzzle.rows;
-                return (
-                  <Pressable
-                    key={index}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Mural piece row ${Math.floor(index / puzzle.cols) + 1}, column ${(index % puzzle.cols) + 1}`}
-                    disabled={solved}
-                    onPress={() => {
-                      onSlotPress(index);
-                    }}
-                    style={[
-                      styles.cell,
-                      {
-                        width: cellMetrics.cellWidth,
-                        height: cellMetrics.cellHeight,
-                        marginRight: index % puzzle.cols === puzzle.cols - 1 ? 0 : gap,
-                        marginBottom: Math.floor(index / puzzle.cols) === puzzle.rows - 1 ? 0 : gap,
-                      },
-                    ]}
-                  >
-                    <Image
-                      source={plateImage}
-                      resizeMode="cover"
-                      accessibilityIgnoresInvertColors
+          {cellMetrics && boardWidth > 0 ? (
+            <GestureDetector gesture={camera.cameraGesture}>
+              <Animated.View
+                style={[
+                  {
+                    width: boardWidth,
+                    height: Math.max(playgroundHeight, cellMetrics.boardHeight),
+                  },
+                  camera.boardStyle,
+                ]}
+              >
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.board,
+                    { width: boardWidth, height: cellMetrics.boardHeight },
+                  ]}
+                />
+                {layouts
+                  .filter((layout) => locked.has(layout.home))
+                  .map((layout) => (
+                    <View
+                      key={`locked-${layout.home}`}
+                      pointerEvents="none"
                       style={{
                         position: 'absolute',
-                        width: imageWidth,
-                        height: imageHeight,
-                        left: -col * cellMetrics.cellWidth,
-                        top: -row * cellMetrics.cellHeight,
+                        left: layout.homeX,
+                        top: layout.homeY,
+                        width: cellMetrics.cellWidth,
+                        height: cellMetrics.cellHeight,
+                        overflow: 'hidden',
+                        zIndex: 0,
                       }}
-                    />
-                    {selected === index ? <View pointerEvents="none" style={styles.cellSelected} /> : null}
-                  </Pressable>
-                );
-              })
-            : null}
+                    >
+                      <Image
+                        source={plateImage}
+                        resizeMode="cover"
+                        accessibilityIgnoresInvertColors
+                        style={{
+                          position: 'absolute',
+                          width: cellMetrics.cellWidth * puzzle.cols,
+                          height: cellMetrics.cellHeight * puzzle.rows,
+                          left: -homeCol(layout.home, puzzle.cols) * cellMetrics.cellWidth,
+                          top: -homeRow(layout.home, puzzle.cols) * cellMetrics.cellHeight,
+                        }}
+                      />
+                    </View>
+                  ))}
+                {layouts.map((layout, index) => {
+                  if (locked.has(layout.home) || solved) {
+                    return null;
+                  }
+                  return (
+                    <DraggablePuzzlePiece
+                      key={`${layout.home}-${scatterSeed}`}
+                      startX={layout.startX}
+                      startY={layout.startY}
+                      homeX={layout.homeX}
+                      homeY={layout.homeY}
+                      snapPt={MURAL_SNAP_PT}
+                      scale={camera.scale}
+                      zIndex={zIndices[index] ?? index + 1}
+                      onPickUp={() => {
+                        pickUp(index);
+                      }}
+                      onLock={() => {
+                        lockPiece(layout.home);
+                      }}
+                    >
+                      <View
+                        style={{
+                          width: cellMetrics.cellWidth,
+                          height: cellMetrics.cellHeight,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <Image
+                          source={plateImage}
+                          resizeMode="cover"
+                          accessibilityIgnoresInvertColors
+                          accessibilityLabel="Mural piece"
+                          style={{
+                            position: 'absolute',
+                            width: cellMetrics.cellWidth * puzzle.cols,
+                            height: cellMetrics.cellHeight * puzzle.rows,
+                            left: -homeCol(layout.home, puzzle.cols) * cellMetrics.cellWidth,
+                            top: -homeRow(layout.home, puzzle.cols) * cellMetrics.cellHeight,
+                          }}
+                        />
+                      </View>
+                    </DraggablePuzzlePiece>
+                  );
+                })}
+              </Animated.View>
+            </GestureDetector>
+          ) : null}
         </View>
       ) : (
         <ContentCapsule style={styles.waiting}>
@@ -191,19 +299,11 @@ export default function FixTheMuralScreen() {
         onPick={startPuzzle}
         onCancel={onCancelSheet}
       />
-      </ScrollView>
     </SceneryScreenFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  scroll: {
-    flexGrow: 1,
-    paddingBottom: spacing.md,
-  },
   status: {
     fontFamily: fonts.display,
     fontSize: 16,
@@ -220,24 +320,18 @@ const styles = StyleSheet.create({
     borderWidth: borders.thick,
     borderColor: colors.roadGrayLight,
   },
-  board: {
+  playground: {
     width: '100%',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexGrow: 1,
+    minHeight: 180,
+    overflow: 'hidden',
     marginBottom: spacing.md,
   },
-  cell: {
-    overflow: 'hidden',
+  board: {
     backgroundColor: colors.cream,
-  },
-  cellSelected: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
+    borderRadius: radii.sm,
     borderWidth: borders.thick,
-    borderColor: colors.sunnyYellow,
+    borderColor: colors.roadGrayLight,
   },
   waiting: {
     marginBottom: spacing.md,
